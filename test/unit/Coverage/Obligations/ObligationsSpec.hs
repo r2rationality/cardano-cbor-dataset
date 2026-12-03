@@ -402,6 +402,32 @@ spec = do
       dijkstraBranchShapes "account_balance_interval"
         `shouldBe` [ShapeAmbiguous (ShapeArray Nothing), ShapeAmbiguous (ShapeArray Nothing), ShapePrimitive PrimUInt]
 
+#if MIN_VERSION_cardano_ledger_core(1,24,0)
+    -- The ledger of the latest stable node, which the Conway build uses, has no mempool_transaction yet.
+    it "Array alternatives with no discriminant are told apart by their number of entries" $ do
+      -- mempool_transaction =
+      --     [transaction_body, transaction_witness_set, auxiliary_data / nil]
+      --   / [transaction_body, transaction_witness_set, true, auxiliary_data / nil]
+      --
+      -- Neither form opens with a uint, but one has three entries and the other four.
+      dijkstraBranchShapes "mempool_transaction"
+        `shouldBe` [ShapeSizedArray 3 (Just 3), ShapeSizedArray 4 (Just 4)]
+
+      -- An array of another length takes neither form, so the choice refuses it at the root. No form states a length
+      -- of its own: an array that breaks it is an array of the other form, or of none.
+      let kinds = dijkstraObligationKinds "mempool_transaction"
+      kinds `shouldContain` [(".", NoBranchMatches [ShapeSizedArray 3 (Just 3), ShapeSizedArray 4 (Just 4)])]
+      [kind | kind@(_, TooFew _) <- kinds] `shouldBe` []
+      [kind | kind@(_, TooMany _) <- kinds] `shouldBe` []
+      [path | (path, AcceptWideHead) <- kinds, path `elem` ["choice[0:array(3 entries)]", "choice[1:array(4 entries)]"]]
+        `shouldMatchList` ["choice[0:array(3 entries)]", "choice[1:array(4 entries)]"]
+#endif
+
+    it "Array alternatives that share a number of entries stay ambiguous" $
+      -- account_balance_interval has two array alternatives of two entries each.
+      take 2 (dijkstraBranchShapes "account_balance_interval")
+        `shouldBe` [ShapeAmbiguous (ShapeArray Nothing), ShapeAmbiguous (ShapeArray Nothing)]
+
     it "We check that a value of the same-shape references is valid for one of them" $
       -- guards = nonempty_set<addr_keyhash> / nonempty_oset<credential>
       --

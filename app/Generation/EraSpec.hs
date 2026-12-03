@@ -16,21 +16,32 @@ import Cardano.Ledger.Alonzo.TxWits (Redeemers)
 import Cardano.Ledger.Babbage.TxOut (BabbageTxOut)
 import Cardano.Ledger.BaseTypes
 import Cardano.Ledger.Binary
+#if MIN_VERSION_cardano_ledger_core(1,22,0)
+import Cardano.Ledger.Block (Block, BlockHeaderVersionInfo, EbReferencesAnnouncement)
+#else
 import Cardano.Ledger.Block (Block)
+#endif
 import Cardano.Ledger.Coin (Coin)
 import Cardano.Ledger.Conway (ConwayEra)
 import Cardano.Ledger.Conway.Governance
 import Cardano.Ledger.Conway.PParams (DRepVotingThresholds, PoolVotingThresholds)
 import Cardano.Ledger.Core hiding (Era)
+import Cardano.Ledger.Core qualified as Ledger (Era)
 import Cardano.Ledger.Credential (Credential)
 import Cardano.Ledger.DRep (DRep)
 #if MIN_VERSION_cardano_ledger_core(1,22,0)
 import Cardano.Ledger.Dijkstra (DijkstraEra)
 #endif
+#if MIN_VERSION_cardano_ledger_core(1,24,0)
+import Cardano.Ledger.Dijkstra.Block.Endorser (EraEndorserBlock (EbReferences))
+#endif
 #if MIN_VERSION_cardano_ledger_core(1,22,0)
 import Cardano.Ledger.Dijkstra.Scripts (AccountBalanceInterval, AccountBalanceIntervals)
 #endif
 import Cardano.Ledger.Keys
+#if MIN_VERSION_cardano_ledger_core(1,24,0)
+import Cardano.Ledger.MempoolTx (MempoolTx)
+#endif
 import Cardano.Ledger.Mary.Value (AssetName, MaryValue (..), MultiAsset, PolicyID)
 import Cardano.Ledger.Metadata (Metadatum)
 import Cardano.Ledger.Plutus.Data (BinaryData, Data, Datum, getPlutusData)
@@ -53,12 +64,16 @@ import Data.Sequence.Strict (StrictSeq)
 import Data.Text qualified as T
 import Generation.Rule
 import PlutusLedgerApi.V1 qualified as PV1
+import Test.Cardano.Ledger.Alonzo.Binary.Annotator ()
 import Test.Cardano.Ledger.Conway.Binary.Annotator ()
 import Test.Cardano.Ledger.Core.Binary.Annotator ()
 #if MIN_VERSION_cardano_ledger_core(1,22,0)
 import Test.Cardano.Ledger.Dijkstra.Binary.Annotator ()
 #endif
 import Test.Cardano.Protocol.Binary.Annotator ()
+#if MIN_VERSION_cardano_ledger_core(1,22,0)
+import Test.Cardano.Protocol.Leios.BlockHeader.Arbitrary ()
+#endif
 
 -- | An EraSpec specifies a list of rules to be checked for conformance. The protocol version is the highest protocol
 --   version that is supported for the associated Era.
@@ -101,7 +116,11 @@ conwayRules =
    in [ mkAnnotatorRule @(Block (Header StandardCrypto) ConwayEra) version "block",
         mkByteExactAnnotatorRule @(Header StandardCrypto) version "header",
         mkRule @(HeaderBody StandardCrypto) version "header_body",
+#if MIN_VERSION_cardano_ledger_core(1,24,0)
+        mkRule @(MempoolTx ConwayEra) version "transaction",
+#else
         mkRule @(Tx TopTx ConwayEra) version "transaction",
+#endif
         mkByteExactRule @(TxBody TopTx ConwayEra) version "transaction_body",
         mkRule @TxIn version "transaction_input",
         mkByteExactRule @(TxWits ConwayEra) version "transaction_witness_set",
@@ -212,11 +231,20 @@ dijkstraRules =
    in [ -- A Dijkstra block carries the Leios header, which adds the Leios certificate flag and the endorser block
         -- announcement to the Praos header body.
         mkAnnotatorRule @(Block (Leios.Header StandardCrypto) DijkstraEra) version "block",
-        mkByteExactAnnotatorRule @(Leios.Header StandardCrypto) version "header",
+        -- The Leios header keeps the bytes of its body, which are hashed, but not those of the array that holds the body
+        -- and the signature. That array is written again in its shortest form.
+        mkAnnotatorRule @(Leios.Header StandardCrypto) version "header",
         mkRule @(Leios.HeaderBody StandardCrypto) version "header_body",
-        mkRule @Leios.EbAnnouncement version "eb_announcement",
+        mkRule @BlockHeaderVersionInfo version "header_version_info",
+        mkRule @EbReferencesAnnouncement version "eb_references_announcement",
+#if MIN_VERSION_cardano_ledger_core(1,24,0)
+        mkRule @(EbReferences DijkstraEra) version "eb_references",
+#endif
         mkRule @(BlockBody DijkstraEra) version "block_body",
-        mkRule @(Tx TopTx DijkstraEra) version "transaction",
+        mkRule @(Tx TopTx DijkstraEra) version "block_transaction",
+#if MIN_VERSION_cardano_ledger_core(1,24,0)
+        mkRule @(MempoolTx DijkstraEra) version "mempool_transaction",
+#endif
         mkByteExactRule @(TxBody TopTx DijkstraEra) version "transaction_body",
         mkRule @(TxBody SubTx DijkstraEra) version "sub_transaction_body",
         mkRule @TxIn version "transaction_input",
@@ -386,14 +414,14 @@ instance EncCBOR ConwaySingleRedeemer where
 --   The plutus data decoder refuses a bignum of more than 64 bytes, as @bounded_bytes@ states.
 newtype PlutusInteger era = PlutusInteger (Data era)
 
-instance (Typeable era) => DecCBOR (PlutusInteger era) where
+instance (Ledger.Era era) => DecCBOR (PlutusInteger era) where
   decCBOR = do
     plutusData <- decCBOR
     case getPlutusData plutusData of
       PV1.I _ -> pure (PlutusInteger plutusData)
       _ -> fail "expected an integer"
 
-instance (Typeable era) => EncCBOR (PlutusInteger era) where
+instance (Ledger.Era era) => EncCBOR (PlutusInteger era) where
   encCBOR (PlutusInteger plutusData) = encCBOR plutusData
 
 -- | The ledger has no type for bytes of limited size on their own: it reads them inside plutus data.
@@ -401,14 +429,14 @@ instance (Typeable era) => EncCBOR (PlutusInteger era) where
 --   indefinite-length string of any size, if each chunk has at most 64 bytes.
 newtype PlutusBytes era = PlutusBytes (Data era)
 
-instance (Typeable era) => DecCBOR (PlutusBytes era) where
+instance (Ledger.Era era) => DecCBOR (PlutusBytes era) where
   decCBOR = do
     plutusData <- decCBOR
     case getPlutusData plutusData of
       PV1.B _ -> pure (PlutusBytes plutusData)
       _ -> fail "expected bytes"
 
-instance (Typeable era) => EncCBOR (PlutusBytes era) where
+instance (Ledger.Era era) => EncCBOR (PlutusBytes era) where
   encCBOR (PlutusBytes plutusData) = encCBOR plutusData
 
 -- | The rule for a multi-asset value whose amounts are positive.

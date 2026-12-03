@@ -261,8 +261,11 @@ deniesBranchShape rules shape alternative = \case
   -- apart by. A longer alternative keeps it: three entries where four are
   -- required still open with the same discriminant. An alternative with no
   -- discriminant is found by being an array at all, and an empty one still
-  -- is, so there the bound stays stated.
-  TooFew low -> low <= 1 && discriminated shape
+  -- is, so there the bound stays stated. An alternative found by its number
+  -- of entries is no longer found with fewer, or with more: the choice
+  -- refuses such an array at the root, as matching none of its alternatives.
+  TooFew low -> low <= 1 && discriminated shape || shortestOf shape == Just low
+  TooMany high -> longestOf shape == Just high
   -- Denying the rule the alternative names is denying the shape itself
   -- wherever the rule is no more than that shape, so no sample can both
   -- break the rule and still be seen to have taken this branch.
@@ -277,7 +280,14 @@ deniesBranchShape rules shape alternative = \case
   where
     isArray = \case
       ShapeArray _ -> True
+      ShapeSizedArray _ _ -> True
       _ -> False
+    shortestOf = \case
+      ShapeSizedArray low _ -> Just low
+      _ -> Nothing
+    longestOf = \case
+      ShapeSizedArray _ high -> high
+      _ -> Nothing
     discriminated = \case
       ShapeArray (Just _) -> True
       _ -> False

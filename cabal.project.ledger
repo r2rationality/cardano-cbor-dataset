@@ -1,5 +1,6 @@
--- Dependency settings from Cardano Ledger revision
--- 6176e413b2be9880c23cedbdaa899f9752693b22 (also pinned in Dockerfile).
+-- Dependency settings from the Cardano Ledger revision that Dijkstra names,
+-- eac9a8b9b21c07f33a5191bd4294648b2303fc40 (also pinned in Dockerfile).
+-- Conway names another revision: see cabal.project.ledger-conway.
 -- The checkout supplies source packages only; its local project settings are not used.
 
 -- Cardano packages that are not on Hackage.
@@ -18,7 +19,7 @@ source-repository-package
   type: git
   location: https://github.com/IntersectMBO/formal-ledger-specifications.git
   subdir: hs
-  tag: acbbd74a02987678ad83d9285976328d6a6e146d
+  tag: 9d5f053871ff431c0fc8f552ff67767747c346d1
 
 source-repository-package
   type: git
@@ -26,17 +27,10 @@ source-repository-package
   --sha256: sha256-h0bJTwdfJG84XrERJJoBBi5ZzRHgeVoZWS2yW/z7LiU=
   tag: 966f65f3c28cb22fc45220dbd1408baea93b53d8
 
-source-repository-package
-  type: git
-  location: https://github.com/intersectmbo/cardano-base.git
-  --sha256: sha256-WUBluY6UqvBkS5cNsJnKMOaW+1dTfL3mg8iq/kVPV0o=
-  tag: 242f1ebde40b137ac024d8b68265e2935e0eba14
-  subdir: cardano-crypto-leios
-
 -- Keep these index states and source revisions aligned with the Ledger checkout.
 index-state:
-  , hackage.haskell.org 2026-07-15T21:58:35Z
-  , cardano-haskell-packages 2026-08-07T15:03:01Z
+  , hackage.haskell.org 2026-09-02T14:05:07Z
+  , cardano-haskell-packages 2026-10-16T13:16:21Z
 
 packages:
   .cache/cardano-ledger/eras/allegra/impl
@@ -93,9 +87,15 @@ if impl(ghc >=9.12)
 source-repository-package
   type: git
   location: https://github.com/tweag/cardano-cls.git
-  subdir: merkle-tree-incremental mempack-scls scls-cbor scls-format scls-core
-  --sha256: sha256-xngnA6A3YNjtPXYLk1vIt/aauvibzuAhngT2sPqJp0g=
-  tag: c0f41e7d3fe8e32316cb8fb8a34d7adddbe0ae0c
+  tag: b2ec4ce8c03093077782b9cf1144dc77e916a50a
+  --sha256: sha256-O2dsoHZ1ket0Wn1QcGp7MuoSvmrleUBC9jDIcVou3qQ=
+  subdir:
+    merkle-tree-incremental
+    mempack-scls
+    scls-cbor
+    scls-cardano
+    scls-format
+    scls-core
 
 constraints:
   -- Happy version 2.2.1 fails to compile haskell-src-exts

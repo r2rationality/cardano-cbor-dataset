@@ -176,7 +176,7 @@ choiceObligations rules path alternatives =
       ]
   where
     at = pure ... obligationAt path
-    shapes = map (shapeOf rules) alternatives
+    shapes = sizeArrays rules alternatives (map (shapeOf rules) alternatives)
     tags = [number | ShapeTag number <- shapes]
     -- Alternatives of the same shape cannot be told apart, so nothing is stated under them. When they are all
     -- references, a value of that shape must still be a valid value of one of the rules they name.
@@ -279,6 +279,7 @@ excludedNumbers path shapes = case traverse numberSpan shapes of
       ShapePrimitive primitive -> Just (primitiveRange primitive)
       ShapeTag number -> if encodingFixesPayload number then Nothing else Just Nothing
       ShapeArray _ -> Just Nothing
+      ShapeSizedArray _ _ -> Just Nothing
       ShapeMap -> Just Nothing
       _ -> Nothing
     isRangeOrNumber = \case

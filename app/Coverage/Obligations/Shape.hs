@@ -19,6 +19,11 @@ data Shape
     -- array alternatives are indistinguishable: a two-element @drep@ would
     -- answer for the one-element branch as readily as its own.
     ShapeArray (Maybe Word64)
+  | -- | An array with no discriminant, told apart from its array siblings by its number of entries: at least the first
+    -- number, and at most the second when there is a ceiling. @mempool_transaction@ is
+    -- @[body, witnesses, auxiliary_data / nil] / [body, witnesses, true, auxiliary_data / nil]@: nothing opens either
+    -- form with a uint, and only the three or four entries say which form a sample took.
+    ShapeSizedArray Word64 (Maybe Word64)
   | ShapeMap
   | ShapeTag Word64
   | -- | A branch that is a bare primitive. @anchor \/ nil@ is told apart by this and nothing else, and without it the
@@ -65,6 +70,17 @@ tellsBranchApart shapes shape
   | length (filter (== shape) shapes) == 1 = shape
   | otherwise = ShapeAmbiguous shape
 
+-- | Whether an array of this many entries fits a span of lengths.
+fitsLength :: Word64 -> Maybe Word64 -> Int -> Bool
+fitsLength low high entries = toInteger entries >= toInteger low && maybe True (\most -> toInteger entries <= toInteger most) high
+
+-- | Whether no two spans of lengths share a length.
+disjointLengths :: [(Word64, Maybe Word64)] -> Bool
+disjointLengths spans = and (zipWith before sorted (drop 1 sorted))
+  where
+    sorted = sortOn fst spans
+    before (_, high) (next, _) = maybe False (< next) high
+
 -- * RENDERING
 
 -- | One element-shape combination, as it reads in an obligation.
@@ -76,6 +92,7 @@ writeShape :: Shape -> Text
 writeShape = \case
   ShapeArray Nothing -> "array"
   ShapeArray (Just discriminant) -> "array(" <> show discriminant <> ")"
+  ShapeSizedArray low high -> "array(" <> writeLengths low high <> " entries)"
   ShapeMap -> "map"
   ShapeTag number -> "tag" <> show number
   ShapePrimitive PrimArray -> "prim(array)"
@@ -93,6 +110,7 @@ shapeP =
   choice
     [ ShapeArray Nothing <$ string "array",
       ShapeArray . Just <$> (string "array(" *> naturalP <* char ')'),
+      uncurry ShapeSizedArray <$> (string "array(" *> lengthsP <* string " entries)"),
       ShapeMap <$ string "map",
       ShapeTag <$> (string "tag" *> naturalP),
       ShapePrimitive PrimArray <$ string "prim(array)",
@@ -135,6 +153,19 @@ tagRunP = do
   high <- string ".." *> naturalP
   if high >= low + 2 then pure (map ShapeTag [low .. high]) else pfail
 
+-- | A span of lengths as a path writes it: @3@ for exactly three, @3..5@ for three to five, @3..@ for three or more.
+writeLengths :: Word64 -> Maybe Word64 -> Text
+writeLengths low = \case
+  Just high | high == low -> show low
+  Just high -> show low <> ".." <> show high
+  Nothing -> show low <> ".."
+
+-- | Read a span of lengths written by 'writeLengths'.
+lengthsP :: ReadP (Word64, Maybe Word64)
+lengthsP = do
+  low <- naturalP
+  option (low, Just low) $ (\high -> (low, high)) <$> (string ".." *> option Nothing (Just <$> naturalP))
+
 -- | A natural number, in decimal.
 naturalP :: (Read a) => ReadP a
 naturalP = munch1 isDigit >>= maybe pfail pure . readMaybe
@@ -150,6 +181,7 @@ renderShape :: Shape -> Text
 renderShape = \case
   ShapeArray Nothing -> "array"
   ShapeArray (Just discriminant) -> "array opening with " <> show discriminant
+  ShapeSizedArray low high -> "array of " <> renderLengths low high <> " entries"
   ShapeMap -> "map"
   ShapeTag number -> "tag " <> show number
   ShapePrimitive primitive -> renderPrimitive primitive
@@ -158,3 +190,8 @@ renderShape = \case
   ShapeAnyOf shapes -> "any of " <> show (map renderShape shapes)
   ShapeOther -> "any value"
   ShapeAmbiguous _ -> "an indistinguishable alternative"
+  where
+    renderLengths low = \case
+      Just high | high == low -> show low
+      Just high -> show low <> " to " <> show high
+      Nothing -> show low <> " or more"

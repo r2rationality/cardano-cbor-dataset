@@ -101,6 +101,39 @@ shapeOf rules = go mempty
         | otherwise -> maybe ShapeOther (go (Set.insert ref seen)) (Map.lookup ref rules)
       _ -> ShapeOther
 
+-- | The shapes of the alternatives of a choice, where the array alternatives with no discriminant are told apart by their
+-- number of entries.
+--
+-- That holds only when every such alternative has a known number of entries, and no two of them share one. Otherwise
+-- the shapes stay as they are, and the alternatives stay ambiguous.
+sizeArrays :: Map Name RuleNode -> [RuleNode] -> [Shape] -> [Shape]
+sizeArrays rules alternatives shapes = case traverse (arrayLengths rules) bare of
+  Just spans
+    | length spans > 1,
+      disjointLengths spans ->
+        snd (mapAccumL resize spans shapes)
+  _ -> shapes
+  where
+    bare = [alternative | (alternative, ShapeArray Nothing) <- zip alternatives shapes]
+    resize spans = \case
+      ShapeArray Nothing | (low, high) : rest <- spans -> (rest, ShapeSizedArray low high)
+      shape -> (spans, shape)
+
+-- | How many entries an array alternative holds: at least the first number, and at most the second when there is a
+-- ceiling.
+arrayLengths :: Map Name RuleNode -> RuleNode -> Maybe (Word64, Maybe Word64)
+arrayLengths rules = go mempty
+  where
+    go seen = \case
+      CTree.Array entries -> totalWidth rules entries
+      CTree.CTreeE (MGenerator _ inner) -> go seen inner
+      CTree.CTreeE (MValidator _ inner) -> go seen inner
+      CTree.Control _ target _ -> go seen target
+      CTree.CTreeE (MRuleRef ref)
+        | ref `Set.member` seen -> Nothing
+        | otherwise -> Map.lookup ref rules >>= go (Set.insert ref seen)
+      _ -> Nothing
+
 -- | The shape of one choice alternative, looking through the wrappers that do not change the encoding. | The shapes an
 -- array admits at each of its positions, where every entry contributes exactly one element.
 --

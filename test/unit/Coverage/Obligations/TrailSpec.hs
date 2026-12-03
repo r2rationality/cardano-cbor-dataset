@@ -57,6 +57,9 @@ spec = describe "The text of a path" $ do
             [0 ..]
             [ ShapeArray Nothing,
               ShapeArray (Just 3),
+              ShapeSizedArray 3 (Just 3),
+              ShapeSizedArray 3 (Just 5),
+              ShapeSizedArray 3 Nothing,
               ShapeMap,
               ShapeTag 30,
               ShapePrimitive PrimNil,

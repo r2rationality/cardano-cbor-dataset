@@ -3,7 +3,7 @@ module Coverage.Obligations.CborTerm where
 import Coverage.Obligations.Cbor
 import Coverage.Obligations.LiteralValue (LiteralValue (..))
 import Coverage.Obligations.Primitive (Primitive (..))
-import Coverage.Obligations.Shape (Shape (..))
+import Coverage.Obligations.Shape (Shape (..), fitsLength)
 import Coverage.Obligations.Step (Step (..))
 import Coverage.Obligations.Trail (Absolute, Trail, steps)
 import Data.ByteString qualified as BS
@@ -130,6 +130,9 @@ shapeFits :: Shape -> Cbor -> Bool
 shapeFits = \case
   ShapeArray discriminant -> \case
     CArray _ entries -> opensWith discriminant entries
+    _ -> False
+  ShapeSizedArray low high -> \case
+    CArray _ entries -> fitsLength low high (length entries)
     _ -> False
   ShapeMap -> \case
     CMap _ _ -> True

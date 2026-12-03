@@ -36,10 +36,10 @@ validatorSpec = describe "A custom validator that must fail" $ do
 -- Cuddle does not run the custom validators, so it accepts an empty nonempty_set. The obligations of the rule refuse it.
 referenceSpec = describe "A reference to a rule with a custom validator" $ do
   it "is not met by a value that only the validator refuses" $
-    meetsObligations dijkstraChecker "invalid_transactions" (array []) `shouldBe` False
+    meetsObligations dijkstraChecker "certificates" (array []) `shouldBe` False
 
   it "is met by a value that the validator accepts" $
-    meetsObligations dijkstraChecker "invalid_transactions" (array [uint 0]) `shouldBe` True
+    meetsObligations dijkstraChecker "certificates" (array [stakeRegistration]) `shouldBe` True
 
   -- Cuddle refuses it too, but the obligations must refuse it alone.
   it "is not met by a value without the tag of the rule" $
@@ -64,6 +64,10 @@ referenceSpec = describe "A reference to a rule with a custom validator" $ do
 
 dijkstraChecker :: TermChecker
 dijkstraChecker = newTermChecker (either error id (eraRoot "dijkstra"))
+
+-- | A certificate that registers the stake credential of a key hash, with its deposit.
+stakeRegistration :: Cbor
+stakeRegistration = array [uint 7, array [uint 0, byteString (BS.replicate 28 1)], uint 2000000]
 
 -- | A witness set holding these plutus_v1 scripts.
 witnessSet :: [Cbor] -> Cbor
