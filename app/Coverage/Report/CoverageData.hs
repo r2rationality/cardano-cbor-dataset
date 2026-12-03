@@ -261,23 +261,27 @@ newtype LedgerPin = LedgerPin {ledgerCommit :: Text}
 ledgerPinFile :: Text
 ledgerPinFile = "Dockerfile"
 
--- | The pin as the repository records it.
+-- | The pin of each era as the repository records it.
 --
--- The Dockerfile is where the commit is written down, so it is read rather than copied: a second copy is a second thing
--- to forget.
-readLedgerPin :: Path Abs File -> IO (Maybe LedgerPin)
-readLedgerPin path = do
+-- The Dockerfile is where the commits are written down, one per era, so they are read rather than copied: a second copy
+-- is a second thing to forget.
+readLedgerPins :: Path Abs File -> IO (Era -> Maybe LedgerPin)
+readLedgerPins path = do
   present <- PathIO.doesFileExist path
   if not present
-    then pure Nothing
+    then pure (const Nothing)
     else do
       contents <- readText path
-      pure $
+      pure $ \era ->
         viaNonEmpty
           head
           [ LedgerPin commit
           | line <- T.lines contents,
-            Just rest <- [T.stripPrefix "ARG CBOR_IMPLEMENTATION_COMMIT=" (T.strip line)],
+            Just rest <- [T.stripPrefix ("ARG " <> pinName era <> "=") (T.strip line)],
             let commit = T.takeWhile isHexDigit rest,
             T.length commit == 40
           ]
+
+-- | The name of the Dockerfile argument that pins the ledger of an era.
+pinName :: Era -> Text
+pinName era = T.toUpper (renderEra era) <> "_IMPLEMENTATION_COMMIT"

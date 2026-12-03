@@ -10,23 +10,23 @@ import Coverage.Report.SpecCoverage
 import Data.Text qualified as T
 import Data.Traversable (for)
 import Generation.Dataset (renderSampleName)
-import Generation.EraSpec (renderEra)
+import Generation.EraSpec (Era (..), renderEra)
 import Generation.SampleType (SampleKey (..), renderSampleCategory)
 import Path
 import Path.IO qualified as PathIO
 
--- | Write the page from the measurement each corpus carries. Every corpus is measured against the one ledger the build
--- pins, so the pin is read here, once for all of them.
+-- | Write the page from the measurement each corpus carries. Every corpus is measured against the ledger that its era
+-- pins, so the pins are read here, once for all of them.
 writeCoveragePage :: Path Abs File -> [Path Abs Dir] -> IO ()
 writeCoveragePage path corpora = do
   eras <- for corpora requireCorpusCoverage
-  pin <- absoluteFile ledgerPinFile >>= readLedgerPin
+  pins <- absoluteFile ledgerPinFile >>= readLedgerPins
   PathIO.ensureDir (Path.parent path)
-  writeText path (coveragePage pin eras)
+  writeText path (coveragePage pins eras)
   putTextLn $ "Wrote " <> display path
 
-coveragePage :: Maybe LedgerPin -> [CoverageSummary] -> Text
-coveragePage pin eras =
+coveragePage :: (Era -> Maybe LedgerPin) -> [CoverageSummary] -> Text
+coveragePage pins eras =
   T.unlines $
     [ "<!doctype html>",
       "<html lang=\"en\">",
@@ -40,11 +40,11 @@ coveragePage pin eras =
       "</head>",
       "<body>",
       "<h1>Specification coverage</h1>",
-      lede pin,
+      lede (pins Conway),
       legend,
       controls eras
     ]
-      <> concatMap (eraSection pin) eras
+      <> concatMap (eraSection pins) eras
       <> [selectorScript, "</body>", "</html>"]
 
 -- | What the page is, in the fewest words that make the numbers mean something.
@@ -203,12 +203,12 @@ legend =
       "</dl>"
     ]
 
-eraSection :: Maybe LedgerPin -> CoverageSummary -> [Text]
-eraSection pin era =
+eraSection :: (Era -> Maybe LedgerPin) -> CoverageSummary -> [Text]
+eraSection pins era =
   [ "<section data-era=\"" <> escape (renderEra (summaryEra era)) <> "\">",
     -- The dataset is named by the control above, so the section states only
     -- what the control cannot: which specification the obligations came from.
-    "<p class=\"source\">" <> foldMap (specificationLink (renderEra (summaryEra era))) pin <> "</p>",
+    "<p class=\"source\">" <> foldMap (specificationLink (renderEra (summaryEra era))) (pins (summaryEra era)) <> "</p>",
     provenance era,
     summaryCards era,
     "<table class=\"rules\">",

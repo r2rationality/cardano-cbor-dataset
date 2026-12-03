@@ -1,3 +1,5 @@
+{-# LANGUAGE CPP #-}
+
 module Generation.EraSpec where
 
 import Cardano.Base.IP (IPv4, IPv6)
@@ -22,8 +24,12 @@ import Cardano.Ledger.Conway.PParams (DRepVotingThresholds, PoolVotingThresholds
 import Cardano.Ledger.Core hiding (Era)
 import Cardano.Ledger.Credential (Credential)
 import Cardano.Ledger.DRep (DRep)
+#if MIN_VERSION_cardano_ledger_core(1,22,0)
 import Cardano.Ledger.Dijkstra (DijkstraEra)
+#endif
+#if MIN_VERSION_cardano_ledger_core(1,22,0)
 import Cardano.Ledger.Dijkstra.Scripts (AccountBalanceInterval, AccountBalanceIntervals)
+#endif
 import Cardano.Ledger.Keys
 import Cardano.Ledger.Mary.Value (AssetName, MaryValue (..), MultiAsset, PolicyID)
 import Cardano.Ledger.Metadata (Metadatum)
@@ -34,7 +40,9 @@ import Cardano.Ledger.Shelley.TxAuxData (ShelleyTxAuxData)
 import Cardano.Ledger.State (PoolMetadata, StakePoolRelay)
 import Cardano.Ledger.TxIn (TxId, TxIn)
 import Cardano.Protocol.Crypto (KES, StandardCrypto, VRF)
+#if MIN_VERSION_cardano_ledger_core(1,22,0)
 import Cardano.Protocol.Leios.BlockHeader qualified as Leios
+#endif
 import Cardano.Protocol.Praos.BlockHeader (Header, HeaderBody)
 import Cardano.Protocol.TPraos.OCert (KESPeriod, OCert)
 import Coverage.Obligations.SpecRule (HuddleSpec, eraRoot)
@@ -47,7 +55,9 @@ import Generation.Rule
 import PlutusLedgerApi.V1 qualified as PV1
 import Test.Cardano.Ledger.Conway.Binary.Annotator ()
 import Test.Cardano.Ledger.Core.Binary.Annotator ()
+#if MIN_VERSION_cardano_ledger_core(1,22,0)
 import Test.Cardano.Ledger.Dijkstra.Binary.Annotator ()
+#endif
 import Test.Cardano.Protocol.Binary.Annotator ()
 
 -- | An EraSpec specifies a list of rules to be checked for conformance. The protocol version is the highest protocol
@@ -78,8 +88,10 @@ instance FromJSON Era where
 
 eraSpecs :: [EraSpec]
 eraSpecs =
-  [ EraSpec Conway (eraProtVerHigh @ConwayEra) conwayRules,
-    EraSpec Dijkstra (eraProtVerHigh @DijkstraEra) dijkstraRules
+  [ EraSpec Conway (eraProtVerHigh @ConwayEra) conwayRules
+#if MIN_VERSION_cardano_ledger_core(1,22,0)
+  , EraSpec Dijkstra (eraProtVerHigh @DijkstraEra) dijkstraRules
+#endif
   ]
 
 -- | All the Conway rules
@@ -191,7 +203,9 @@ conwayRules =
         mkRule @(BabbageTxOut ConwayEra) version "babbage_transaction_output"
       ]
 
--- | All the Dijkstra rules
+#if MIN_VERSION_cardano_ledger_core(1,22,0)
+-- | All the Dijkstra rules. The ledger of the latest stable node, cardano-ledger-core 1.21, has no Dijkstra block,
+-- so a build against it has Conway only.
 dijkstraRules :: [GenerationRule]
 dijkstraRules =
   let version = eraProtVerHigh @DijkstraEra
@@ -305,6 +319,7 @@ dijkstraRules =
         mkRule @(AlonzoTxAuxData DijkstraEra) version "auxiliary_data_map",
         mkRule @(BabbageTxOut DijkstraEra) version "babbage_transaction_output"
       ]
+#endif
 
 -- | The name an era is used to name era directories in the datasets directory
 eraSpecName :: EraSpec -> Text

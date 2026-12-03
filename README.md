@@ -271,20 +271,25 @@ an error if one is missing or is not a full hash of 40 hexadecimal digits.
 | `CBOR_DATASET_COMMIT`        | The commit of this repository that holds the samples.             |
 | `CBOR_IMPLEMENTATION_COMMIT` | The commit of the Cardano Ledger code that decodes the samples.   |
 
+Each era is decoded by its own Cardano Ledger revision. Conway uses the ledger of the latest stable Cardano node
+release, and Dijkstra uses a revision that the `Dockerfile` pins.
+`CBOR_IMPLEMENTATION_COMMIT` is the commit of the era that the command works on.
+
 How to set them depends on how you run the command:
 
  - **In the container**, the image sets `CBOR_IMPLEMENTATION_COMMIT` already. It is the Cardano Ledger revision that the
-   `Dockerfile` pins with `ARG CBOR_IMPLEMENTATION_COMMIT`, and the image has a label of the same name, which
-   `docker inspect` shows. You must set `CBOR_DATASET_COMMIT`:
+   `Dockerfile` pins with `ARG CONWAY_IMPLEMENTATION_COMMIT` and `ARG DIJKSTRA_IMPLEMENTATION_COMMIT`, and the image has
+   a label of the same name for each, which `docker inspect` shows. The entrypoint picks the toolchain and the commit of
+   the era that the command names. You must set `CBOR_DATASET_COMMIT`:
    ```sh
    docker run --rm -e CBOR_DATASET_COMMIT=$(git rev-parse HEAD) -v "$PWD/dataset:/output" cbor verify conway /output/conway
    ```
- - **With `just refresh-dataset`**, you set nothing. The script reads `ARG CBOR_IMPLEMENTATION_COMMIT` in the
-   `Dockerfile` and runs `git rev-parse HEAD` for the dataset.
+ - **With `just refresh-dataset`**, you set nothing. The script reads the `ARG` of the era (`ARG CONWAY_IMPLEMENTATION_COMMIT`
+   or `ARG DIJKSTRA_IMPLEMENTATION_COMMIT`) in the `Dockerfile` and runs `git rev-parse HEAD` for the dataset.
  - **With the `cbor` binary directly**, export both variables in your shell:
    ```sh
    export CBOR_DATASET_COMMIT=$(git rev-parse HEAD)
-   export CBOR_IMPLEMENTATION_COMMIT=$(git -C .cache/cardano-ledger rev-parse HEAD)
+   export CBOR_IMPLEMENTATION_COMMIT=$(git -C .cache/cardano-ledger rev-parse HEAD)   # Dijkstra; Conway: .cache/cardano-ledger-conway
    ```
 
 ## Cardano CBOR dataset for users
