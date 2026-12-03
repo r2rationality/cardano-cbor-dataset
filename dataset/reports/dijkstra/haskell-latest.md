@@ -2,11 +2,11 @@
 
 **Corpus:** dataset / dijkstra  
 **Era:** dijkstra  
-**Dataset commit:** `332e7cd4f80850cdebfcd45eb84066c960c67761`  
-**Implementation commit:** `6176e413b2be9880c23cedbdaa899f9752693b22`  
+**Dataset commit:** `0c8332e4c21d76ff3b7aeb1bfef9d9ed2934495e`  
+**Implementation commit:** `eac9a8b9b21c07f33a5191bd4294648b2303fc40`  
 **Protocol version:** 12.0  
-**Generated:** 2026-12-07 09:48:33 UTC  
-**Result:** 100.00% (40,437/40,437) passed; 0 failed, 0 missing results.
+**Generated:** 2026-12-03 15:12:21 UTC  
+**Result:** 100.00% (42,416/42,416) passed; 0 failed, 0 missing results.
 
 Cells show success percentage (passed/total), including missing results in the total. Valid samples must decode and re-encode to the expected bytes. Invalid samples must be rejected. A dash means no samples.
 
@@ -26,12 +26,14 @@ Cells show success percentage (passed/total), including missing results in the t
 | auxiliary-scripts | 100.00% (12/12) | 100.00% (392/392) |
 | babbage-transaction-output | 100.00% (100/100) | 100.00% (317/317) |
 | big-int | 100.00% (100/100) | 100.00% (312/312) |
-| block | 100.00% (600/600) | 100.00% (1,824/1,824) |
-| block-body | 100.00% (100/100) | 100.00% (310/310) |
+| block | 100.00% (600/600) | 100.00% (1,820/1,820) |
+| block-body | 100.00% (100/100) | 100.00% (308/308) |
 | block-number | 100.00% (100/100) | 100.00% (106/106) |
+| block-transaction | 100.00% (100/100) | 100.00% (306/306) |
 | bootstrap-witness | 100.00% (100/100) | 100.00% (307/307) |
 | bounded-bytes | 100.00% (100/100) | 100.00% (106/106) |
 | certificate | 100.00% (600/600) | 100.00% (1,921/1,921) |
+| certificates | 100.00% (100/100) | 100.00% (308/308) |
 | coin | 100.00% (100/100) | 100.00% (204/204) |
 | committee-cold-credential | 100.00% (100/100) | 100.00% (100/100) |
 | committee-hot-credential | 100.00% (100/100) | 100.00% (100/100) |
@@ -45,7 +47,8 @@ Cells show success percentage (passed/total), including missing results in the t
 | drep | 100.00% (100/100) | 100.00% (119/119) |
 | drep-credential | 100.00% (100/100) | 100.00% (100/100) |
 | drep-voting-thresholds | 100.00% (100/100) | 100.00% (15/15) |
-| eb-announcement | 100.00% (100/100) | 100.00% (207/207) |
+| eb-references | 100.00% (100/100) | 100.00% (300/300) |
+| eb-references-announcement | 100.00% (100/100) | 100.00% (207/207) |
 | epoch | 100.00% (100/100) | 100.00% (106/106) |
 | ex-unit-prices | 100.00% (100/100) | 100.00% (305/305) |
 | ex-units | 100.00% (100/100) | 100.00% (16/16) |
@@ -56,12 +59,14 @@ Cells show success percentage (passed/total), including missing results in the t
 | hash32 | 100.00% (100/100) | 100.00% (105/105) |
 | header | 100.00% (100/100) | 100.00% (312/312) |
 | header-body | 100.00% (100/100) | 100.00% (323/323) |
+| header-version-info | 100.00% (100/100) | 100.00% (208/208) |
 | ipv4 | 100.00% (100/100) | 100.00% (104/104) |
 | ipv6 | 100.00% (100/100) | 100.00% (104/104) |
 | kes-period | 100.00% (100/100) | 100.00% (106/106) |
 | kes-vkey | 100.00% (100/100) | 100.00% (105/105) |
 | language | 100.00% (4/4) | 100.00% (31/31) |
 | major-protocol-version | 100.00% (14/14) | 100.00% (21/21) |
+| mempool-transaction | 100.00% (100/100) | 100.00% (310/310) |
 | metadata | 100.00% (100/100) | 100.00% (309/309) |
 | metadatum | 100.00% (100/100) | 100.00% (317/317) |
 | mint | 100.00% (100/100) | 100.00% (319/319) |
@@ -81,7 +86,8 @@ Cells show success percentage (passed/total), including missing results in the t
 | pool-voting-thresholds | 100.00% (100/100) | 100.00% (10/10) |
 | positive-coin | 100.00% (100/100) | 100.00% (8/8) |
 | proposal-procedure | 100.00% (100/100) | 100.00% (308/308) |
-| protocol-param-update | 100.00% (100/100) | 100.00% (381/381) |
+| proposal-procedures | 100.00% (100/100) | 100.00% (310/310) |
+| protocol-param-update | 100.00% (100/100) | 100.00% (424/424) |
 | protocol-version | 100.00% (100/100) | 100.00% (207/207) |
 | redeemers | 100.00% (100/100) | 100.00% (351/351) |
 | relay | 100.00% (100/100) | 100.00% (322/322) |
@@ -93,12 +99,11 @@ Cells show success percentage (passed/total), including missing results in the t
 | slot | 100.00% (100/100) | 100.00% (106/106) |
 | stake-credential | 100.00% (100/100) | 100.00% (100/100) |
 | sub-transaction-body | 100.00% (100/100) | 100.00% (324/324) |
-| transaction | 100.00% (100/100) | 100.00% (308/308) |
-| transaction-body | 100.00% (100/100) | 100.00% (345/345) |
+| transaction-body | 100.00% (100/100) | 100.00% (346/346) |
 | transaction-id | 100.00% (100/100) | 100.00% (100/100) |
 | transaction-input | 100.00% (100/100) | 100.00% (207/207) |
 | transaction-output | 100.00% (100/100) | 100.00% (302/302) |
-| transaction-witness-set | 100.00% (100/100) | 100.00% (335/335) |
+| transaction-witness-set | 100.00% (100/100) | 100.00% (342/342) |
 | unit-interval | 100.00% (100/100) | 100.00% (15/15) |
 | url | 100.00% (100/100) | 100.00% (105/105) |
 | value | 100.00% (100/100) | 100.00% (311/311) |
@@ -111,4 +116,4 @@ Cells show success percentage (passed/total), including missing results in the t
 | vrf-keyhash | 100.00% (100/100) | 100.00% (100/100) |
 | vrf-vkey | 100.00% (100/100) | 100.00% (105/105) |
 | withdrawals | 100.00% (100/100) | 100.00% (311/311) |
-| **Total** | **100.00% (12,135/12,135)** | **100.00% (28,302/28,302)** |
+| **Total** | **100.00% (12,635/12,635)** | **100.00% (29,781/29,781)** |

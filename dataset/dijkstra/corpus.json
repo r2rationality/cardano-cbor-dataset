@@ -10,16 +10,6 @@
   },
   "divergences": [
     {
-      "rule": "redeemers",
-      "path": ".",
-      "obligation": {"tag": "DuplicateKey"},
-      "kind": "incorrect-specification",
-      "samples": [
-        "redeemers/manual-valid/repeated-key"
-      ],
-      "reason": "No decoder refuses a repeated key. The decoded value keeps one entry, and the bytes are re-encoded as they came."
-    },
-    {
       "rule": "voting_procedures",
       "path": ".",
       "obligation": {
@@ -240,6 +230,50 @@
         "plutus-data/manual-invalid/negative-bignum-with-a-widest-tag"
       ],
       "reason": "The decoder reads the tag of a bignum inside plutus data as the shortest head of the number 2 or 3, and refuses the same tag written in a longer head. The specification states no such rule. The tag of a constructor can be written in a longer head."
+    },
+    {
+      "rule": "certificates",
+      "path": "validator.gen.choice[0:tag258].tag258",
+      "obligation": {"tag": "TooFew", "contents": 1},
+      "kind": "verified-by-parent",
+      "reason": "OSet decodes an empty set. The transaction body decoder refuses it at key 4, in a transaction and in a sub-transaction.",
+      "samples": [
+        "certificates/manual-invalid/bare-empty",
+        "certificates/manual-invalid/tagged-empty"
+      ]
+    },
+    {
+      "rule": "certificates",
+      "path": "validator.gen.choice[1:array]",
+      "obligation": {"tag": "TooFew", "contents": 1},
+      "kind": "verified-by-parent",
+      "reason": "OSet decodes an empty set. The transaction body decoder refuses it at key 4, in a transaction and in a sub-transaction.",
+      "samples": [
+        "certificates/manual-invalid/bare-empty",
+        "certificates/manual-invalid/tagged-empty"
+      ]
+    },
+    {
+      "rule": "proposal_procedures",
+      "path": "validator.gen.choice[0:tag258].tag258",
+      "obligation": {"tag": "TooFew", "contents": 1},
+      "kind": "verified-by-parent",
+      "reason": "OSet decodes an empty set. The transaction body decoder refuses it at key 20, in a transaction and in a sub-transaction.",
+      "samples": [
+        "proposal-procedures/manual-invalid/bare-empty",
+        "proposal-procedures/manual-invalid/tagged-empty"
+      ]
+    },
+    {
+      "rule": "proposal_procedures",
+      "path": "validator.gen.choice[1:array]",
+      "obligation": {"tag": "TooFew", "contents": 1},
+      "kind": "verified-by-parent",
+      "reason": "OSet decodes an empty set. The transaction body decoder refuses it at key 20, in a transaction and in a sub-transaction.",
+      "samples": [
+        "proposal-procedures/manual-invalid/bare-empty",
+        "proposal-procedures/manual-invalid/tagged-empty"
+      ]
     }
   ]
 }
