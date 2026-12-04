@@ -193,6 +193,87 @@
     },
     {
       "kind": "unstated-constraint",
+      "rule": "header",
+      "path": ".",
+      "obligation": {"tag": "AcceptIndefinite"},
+      "samples": [
+        "header/manual-invalid/indefinite-array-01",
+        "header/manual-invalid/indefinite-array-02",
+        "header/manual-invalid/indefinite-array-03",
+        "header/manual-invalid/indefinite-array-04",
+        "header/manual-invalid/indefinite-array-05",
+        "header/manual-invalid/indefinite-array-06",
+        "header/manual-invalid/indefinite-array-07",
+        "header/manual-invalid/indefinite-array-08",
+        "header/manual-invalid/indefinite-array-09",
+        "header/manual-invalid/indefinite-array-10",
+        "header/manual-invalid/indefinite-array-11",
+        "header/manual-invalid/indefinite-array-12",
+        "header/manual-invalid/indefinite-array-13",
+        "header/manual-invalid/indefinite-array-14",
+        "header/manual-invalid/indefinite-array-15",
+        "header/manual-invalid/indefinite-array-16",
+        "header/manual-invalid/indefinite-array-17",
+        "header/manual-invalid/indefinite-array-18",
+        "header/manual-invalid/indefinite-array-19",
+        "header/manual-invalid/indefinite-array-20",
+        "header/manual-invalid/indefinite-array-21",
+        "header/manual-invalid/indefinite-array-22",
+        "header/manual-invalid/indefinite-array-23",
+        "header/manual-invalid/indefinite-array-24",
+        "header/manual-invalid/indefinite-array-25"
+      ],
+      "reason": "The header is read with the record decoder (RecD), which refuses an indefinite array: it looks for the break byte before it reads the fields."
+    },
+    {
+      "kind": "unstated-constraint",
+      "samples": [
+        "header/manual-invalid/indefinite-body-01",
+        "header/manual-invalid/indefinite-body-02",
+        "header/manual-invalid/indefinite-body-03",
+        "header/manual-invalid/indefinite-body-04",
+        "header/manual-invalid/indefinite-body-05",
+        "header/manual-invalid/indefinite-body-06",
+        "header/manual-invalid/indefinite-body-07",
+        "header/manual-invalid/indefinite-body-08",
+        "header/manual-invalid/indefinite-body-09"
+      ],
+      "reason": "The header body is read with the record decoder (RecD), so a header whose body is an indefinite array is refused, even when the header array itself is definite."
+    },
+    {
+      "kind": "unstated-constraint",
+      "rule": "header_body",
+      "path": ".",
+      "obligation": {"tag": "AcceptIndefinite"},
+      "samples": [
+        "header_body/manual-invalid/indefinite-array-01",
+        "header_body/manual-invalid/indefinite-array-02",
+        "header_body/manual-invalid/indefinite-array-03",
+        "header_body/manual-invalid/indefinite-array-04",
+        "header_body/manual-invalid/indefinite-array-05",
+        "header_body/manual-invalid/indefinite-array-06",
+        "header_body/manual-invalid/indefinite-array-07",
+        "header_body/manual-invalid/indefinite-array-08",
+        "header_body/manual-invalid/indefinite-array-09",
+        "header_body/manual-invalid/indefinite-array-10",
+        "header_body/manual-invalid/indefinite-array-11",
+        "header_body/manual-invalid/indefinite-array-12",
+        "header_body/manual-invalid/indefinite-array-13",
+        "header_body/manual-invalid/indefinite-array-14",
+        "header_body/manual-invalid/indefinite-array-15",
+        "header_body/manual-invalid/indefinite-array-16",
+        "header_body/manual-invalid/indefinite-array-17",
+        "header_body/manual-invalid/indefinite-array-18",
+        "header_body/manual-invalid/indefinite-array-19",
+        "header_body/manual-invalid/indefinite-array-20",
+        "header_body/manual-invalid/indefinite-array-21",
+        "header_body/manual-invalid/indefinite-array-22",
+        "header_body/manual-invalid/indefinite-array-23"
+      ],
+      "reason": "The header body is read with the record decoder (RecD), which refuses an indefinite array: it looks for the break byte before it reads the fields."
+    },
+    {
+      "kind": "unstated-constraint",
       "rule": "proposal_procedure",
       "path": ".",
       "obligation": {"tag": "AcceptIndefinite"},
@@ -371,6 +452,67 @@
         "plutus_data/manual-invalid/negative-bignum-with-a-widest-tag"
       ],
       "reason": "The decoder reads the tag of a bignum inside plutus data as the shortest head of the number 2 or 3, and refuses the same tag written in a longer head. The specification states no such rule. The tag of a constructor can be written in a longer head."
+    },
+    {
+      "rule": "unit_interval",
+      "path": "gen.tag30.array[0]",
+      "obligation": {"tag": "NegativeInteger"},
+      "kind": "incorrect-specification",
+      "samples": [
+        "unit_interval/manual-valid/negative-ratio-reduces-in-range"
+      ],
+      "reason": "The decoder reads the two numbers as a ratio of integers of any sign and size, reduces it, and only then checks the range. A pair that reduces into range is accepted."
+    },
+    {
+      "rule": "unit_interval",
+      "path": "gen.tag30.array[1]",
+      "obligation": {"tag": "NegativeInteger"},
+      "kind": "incorrect-specification",
+      "samples": [
+        "unit_interval/manual-valid/negative-ratio-reduces-in-range"
+      ],
+      "reason": "The decoder reads the two numbers as a ratio of integers of any sign and size, reduces it, and only then checks the range. A pair that reduces into range is accepted."
+    },
+    {
+      "rule": "unit_interval",
+      "path": "gen.tag30.array[0]",
+      "obligation": {"tag": "WrongType", "contents": "PrimUInt"},
+      "kind": "incorrect-specification",
+      "samples": [
+        "unit_interval/manual-valid/bignum-ratio-reduces-in-range"
+      ],
+      "reason": "The decoder reads the two numbers as a ratio of integers of any sign and size, reduces it, and only then checks the range. A pair of bignums that reduces into range is accepted."
+    },
+    {
+      "rule": "unit_interval",
+      "path": "gen.tag30.array[1]",
+      "obligation": {"tag": "WrongType", "contents": "PrimUInt"},
+      "kind": "incorrect-specification",
+      "samples": [
+        "unit_interval/manual-valid/bignum-ratio-reduces-in-range"
+      ],
+      "reason": "The decoder reads the two numbers as a ratio of integers of any sign and size, reduces it, and only then checks the range. A pair of bignums that reduces into range is accepted."
+    },
+    {
+      "rule": "nonnegative_interval",
+      "path": "tag30.array[0]",
+      "obligation": {"tag": "WrongType", "contents": "PrimUInt"},
+      "kind": "incorrect-specification",
+      "samples": [
+        "nonnegative_interval/manual-valid/bignum-numerator-reduces-in-range",
+        "nonnegative_interval/manual-valid/bignum-ratio-reduces-in-range"
+      ],
+      "reason": "The decoder reads the two numbers as a ratio of integers of any size, reduces it, and only then checks the range. A bignum numerator is accepted when the reduced ratio fits."
+    },
+    {
+      "rule": "nonnegative_interval",
+      "path": "tag30.array[1]",
+      "obligation": {"tag": "AboveRange", "contents": 18446744073709551615},
+      "kind": "incorrect-specification",
+      "samples": [
+        "nonnegative_interval/manual-valid/bignum-ratio-reduces-in-range"
+      ],
+      "reason": "The decoder reads the two numbers as a ratio of integers of any size, reduces it, and only then checks the range. A denominator above max_word64 is accepted when the reduced ratio fits."
     }
   ]
 }

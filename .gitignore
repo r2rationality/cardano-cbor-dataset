@@ -16,4 +16,5 @@ dataset/coverage
 !/cabal.project.ledger
 /cabal.project.local
 /dist-newstyle/
+/dist-newstyle-conway/
 /.ghc.environment.*

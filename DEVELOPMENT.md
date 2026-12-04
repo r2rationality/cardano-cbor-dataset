@@ -49,9 +49,24 @@ just test-results                # print the latest Tricorder test results
 Each recipe calls the matching script under `scripts/`, which activates the Flox environment itself.
 You do not need an activated shell to run them.
 
-`just refresh-dataset` needs a built `cbor` binary and the ledger generator `generate-cbor`. `cbor generate` calls the
-generator through `PATH`. The script uses the `generate-cbor` on `PATH` if there is one, else the newest build under
-`.cache/cardano-ledger/dist-newstyle`. To build it, run this command in `.cache/cardano-ledger`:
+Each era is decoded by its own Cardano Ledger revision, pinned in the `Dockerfile`: Conway follows the ledger of the
+latest stable Cardano node (`ARG CONWAY_IMPLEMENTATION_COMMIT`), and Dijkstra follows its own revision
+(`ARG DIJKSTRA_IMPLEMENTATION_COMMIT`).
+`just setup` checks out both:
+
+| Era      | Ledger checkout                   | Cabal project          | Build directory        |
+| -------- | --------------------------------- | ---------------------- | ---------------------- |
+| Dijkstra | `.cache/cardano-ledger`           | `cabal.project`        | `dist-newstyle`        |
+| Conway   | `.cache/cardano-ledger-conway`    | `cabal.project.conway` | `dist-newstyle-conway` |
+
+`just build` and the tricorder watcher use the Dijkstra project. `just build-conway` and `just test-conway` use the Conway
+one. The same sources build against both ledgers. The ledger of the stable node has no Dijkstra block yet, so
+`app/Generation/EraSpec.hs` builds Conway only against it, with `MIN_VERSION_cardano_ledger_core`.
+
+`just refresh-dataset` needs, for each era it refreshes, a built `cbor` binary and the ledger generator `generate-cbor`
+of that era. `cbor generate` calls the generator through `PATH`. The script takes the newest build under the ledger
+checkout of the era. To build the generator of Dijkstra, run this command in `.cache/cardano-ledger` (use
+`.cache/cardano-ledger-conway` for Conway):
 
 ```sh
 flox activate -d ../.. -- cabal build cardano-ledger-api:exe:generate-cbor

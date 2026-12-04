@@ -1,7 +1,27 @@
 #!/bin/sh
 set -eu
 
-cbor=/usr/local/bin/cbor
+# Each era has its own toolchain, built against the Cardano Ledger revision that the era names. The era is the argument of
+# `verify`, or the value of `--era` for the other commands. A command that names none is not tied to an era.
+era=dijkstra
+if [ "${1-}" = "verify" ]; then
+  case "${2-}" in conway|dijkstra) era=$2 ;; esac
+else
+  previous=
+  for argument in "$@"; do
+    if [ "$previous" = "--era" ]; then era=$argument; fi
+    previous=$argument
+  done
+fi
+case "$era" in
+  conway) CBOR_IMPLEMENTATION_COMMIT=${CONWAY_IMPLEMENTATION_COMMIT-} ;;
+  dijkstra) CBOR_IMPLEMENTATION_COMMIT=${DIJKSTRA_IMPLEMENTATION_COMMIT-} ;;
+  *) echo "unsupported era: $era" >&2; exit 2 ;;
+esac
+export CBOR_IMPLEMENTATION_COMMIT
+PATH="/opt/$era/bin:$PATH"
+export PATH
+cbor=/opt/$era/bin/cbor
 
 verify_usage() {
   echo "Usage: verify ERA DATASET"
@@ -78,8 +98,8 @@ if [ ! -s "$tix_file" ]; then
 else
   # Build-controlled paths contain no whitespace, so intentional word splitting
   # turns each manifest line into one hpc option.
-  hpc_dirs=$(sed 's|^|--hpcdir=|' /opt/hpc/hpcdirs)
-  src_dirs=$(sed 's|^|--srcdir=|' /opt/hpc/srcdirs)
+  hpc_dirs=$(sed 's|^|--hpcdir=|' "/opt/hpc/$era/hpcdirs")
+  src_dirs=$(sed 's|^|--srcdir=|' "/opt/hpc/$era/srcdirs")
 
   # hpc applies option updates right-to-left, so reset must follow hpcdirs.
   # shellcheck disable=SC2086

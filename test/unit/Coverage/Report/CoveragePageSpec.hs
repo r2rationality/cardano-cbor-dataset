@@ -160,7 +160,7 @@ commit = "6176e413b2be9880c23cedbdaa899f9752693b22"
 
 -- | Render the page with a fixed ledger pin, so the examples do not depend on the commit the Dockerfile pins today.
 render :: [CoverageSummary] -> IO Text
-render = pure . coveragePage (Just (LedgerPin commit))
+render = pure . coveragePage (const (Just (LedgerPin commit)))
 
 shouldContainText :: (HasCallStack) => Text -> Text -> Expectation
 shouldContainText page fragment =

@@ -1,3 +1,5 @@
+{-# LANGUAGE CPP #-}
+
 module Coverage.Obligations.ObligationsSpec where
 
 import Codec.CBOR.Cuddle.CDDL (Name (..))
@@ -440,6 +442,8 @@ spec = do
     -- pool_registration_cert = (3, pool_params), and the Dijkstra pool_params is
     --   (operator, vrf_keyhash, ? bls_key, pledge, cost, margin, reward_account, pool_owners, relays, pool_metadata)
     -- so the certificate has 11 elements with bls_key and 10 without it.
+    -- The ledger of the latest stable node, which the Conway build uses, has no bls_key in pool_params yet.
+#if MIN_VERSION_cardano_ledger_core(1,22,0)
     it "An optional element before others gives each of them its position in the full array" $
       ordNub
         [ T.takeWhile (/= ']') rest
@@ -447,6 +451,7 @@ spec = do
           Just rest <- [T.stripPrefix "choice[1:array(3)].array[" path]
         ]
         `shouldBe` ["0", "1", "2", "3/11", "4/11", "5/11", "6/11", "7/11", "8/11", "9/11", "10/11"]
+#endif
 
     it "We check both the arity and the definiteness vs indefiniteness of the encoding" $
       -- vkeywitness = [vkey, signature]

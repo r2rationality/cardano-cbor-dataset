@@ -179,6 +179,8 @@ test-suite unit
     base,
     bytestring,
     cardano-cbor-dataset,
+    -- For MIN_VERSION_cardano_ledger_core: some examples need a Dijkstra rule that the stable ledger does not have.
+    cardano-ledger-core,
     cborg,
     containers,
     cuddle,

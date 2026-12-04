@@ -1,7 +1,11 @@
 # syntax=docker/dockerfile:1
 
 ARG HASKELL_IMAGE=docker.io/blinklabs/haskell:9.6.7-3.12.1.0-3@sha256:1bd8c6f444ded67763ed8d421e8623185a1ffadf6a0c60081d2ac9b82e77bb8a
-ARG CBOR_IMPLEMENTATION_COMMIT=6176e413b2be9880c23cedbdaa899f9752693b22  #9714940b3f6527633ba37e47b93342b882ff7e67
+# Each era is decoded by the Cardano Ledger revision that it names. Conway follows the ledger of the latest stable
+# Cardano node, 11.1.3: cardano-ledger-conway-1.23.0.0 at f649f975.
+# Dijkstra uses a revision from master taken on 2026-12-03.
+ARG CONWAY_IMPLEMENTATION_COMMIT=048b78d2807ce9644dbe483c605625824f6be88f
+ARG DIJKSTRA_IMPLEMENTATION_COMMIT=6176e413b2be9880c23cedbdaa899f9752693b22
 
 FROM ${HASKELL_IMAGE} AS crypto-base
 
@@ -101,18 +105,20 @@ RUN ldconfig \
       libsecp256k1-any \
       'libblst-any >= 0.3.14'
 
-FROM crypto-builder AS builder
+# The Conway toolchain: the ledger revision that Conway names, with the tool built against it.
+# Each toolchain has its own source tree, so the coverage data of one never mixes with the other.
+FROM crypto-builder AS conway-builder
 
-ARG CBOR_IMPLEMENTATION_COMMIT
+ARG CONWAY_IMPLEMENTATION_COMMIT
 
 ENV CABAL_DIR=/root/.cabal
 
-WORKDIR /opt/cardano-ledger
+WORKDIR /opt/cardano-ledger-conway
 RUN git init . \
     && git remote add origin https://github.com/IntersectMBO/cardano-ledger.git \
-    && git fetch --depth 1 origin "${CBOR_IMPLEMENTATION_COMMIT}" \
+    && git fetch --depth 1 origin "${CONWAY_IMPLEMENTATION_COMMIT}" \
     && git checkout --detach FETCH_HEAD \
-    && test "$(git rev-parse HEAD)" = "${CBOR_IMPLEMENTATION_COMMIT}"
+    && test "$(git rev-parse HEAD)" = "${CONWAY_IMPLEMENTATION_COMMIT}"
 
 RUN cabal update
 
@@ -135,7 +141,7 @@ RUN printf '%s\n' \
       > cabal.project.local
 
 RUN --mount=type=cache,id=cbor-blinklabs-9.6.7-3.12.1.0-3-store,target=/root/.cabal/store,sharing=locked \
-    --mount=type=cache,id=cbor-blinklabs-9.6.7-3.12.1.0-3-build,target=/opt/cardano-ledger/dist-newstyle,sharing=locked \
+    --mount=type=cache,id=cbor-blinklabs-9.6.7-3.12.1.0-3-build-conway,target=/opt/cardano-ledger-conway/dist-newstyle,sharing=locked \
     cabal build --jobs="${CABAL_JOBS}" \
       cardano-ledger-api:exe:generate-cbor \
       cardano-cbor-dataset:exe:cbor \
@@ -146,14 +152,66 @@ RUN --mount=type=cache,id=cbor-blinklabs-9.6.7-3.12.1.0-3-store,target=/root/.ca
     && install -m 0755 "$generate_cbor" /usr/local/bin/generate-cbor \
     && install -m 0755 "$cbor" /usr/local/bin/cbor \
     && sh /usr/local/bin/stage-hpc \
-      /opt/cardano-ledger \
-      /opt/hpc \
+      /opt/cardano-ledger-conway \
+      /opt/hpc/conway \
+      /usr/local/bin/cbor
+
+# The Dijkstra toolchain: the ledger revision that Dijkstra names, with the tool built against it.
+# Each toolchain has its own source tree, so the coverage data of one never mixes with the other.
+FROM crypto-builder AS dijkstra-builder
+
+ARG DIJKSTRA_IMPLEMENTATION_COMMIT
+
+ENV CABAL_DIR=/root/.cabal
+
+WORKDIR /opt/cardano-ledger-dijkstra
+RUN git init . \
+    && git remote add origin https://github.com/IntersectMBO/cardano-ledger.git \
+    && git fetch --depth 1 origin "${DIJKSTRA_IMPLEMENTATION_COMMIT}" \
+    && git checkout --detach FETCH_HEAD \
+    && test "$(git rev-parse HEAD)" = "${DIJKSTRA_IMPLEMENTATION_COMMIT}"
+
+RUN cabal update
+
+COPY cardano-cbor-dataset.cabal cbor-dataset/cardano-cbor-dataset.cabal
+COPY app/ cbor-dataset/app/
+COPY exe/ cbor-dataset/exe/
+COPY scripts/stage-hpc /usr/local/bin/stage-hpc
+
+RUN printf '%s\n' \
+      'tests: False' \
+      'benchmarks: False' \
+      'coverage: True' \
+      'optimization: False' \
+      'packages: ./cbor-dataset' \
+      'package cborg' \
+      '  coverage: True' \
+      '  optimization: False' \
+      'package cardano-crypto-praos' \
+      '  flags: -external-libsodium-vrf' \
+      > cabal.project.local
+
+RUN --mount=type=cache,id=cbor-blinklabs-9.6.7-3.12.1.0-3-store,target=/root/.cabal/store,sharing=locked \
+    --mount=type=cache,id=cbor-blinklabs-9.6.7-3.12.1.0-3-build-dijkstra,target=/opt/cardano-ledger-dijkstra/dist-newstyle,sharing=locked \
+    cabal build --jobs="${CABAL_JOBS}" \
+      cardano-ledger-api:exe:generate-cbor \
+      cardano-cbor-dataset:exe:cbor \
+    && generate_cbor="$(cabal list-bin cardano-ledger-api:exe:generate-cbor | tail -n 1)" \
+    && cbor="$(cabal list-bin cardano-cbor-dataset:exe:cbor | tail -n 1)" \
+    && test -x "$generate_cbor" \
+    && test -x "$cbor" \
+    && install -m 0755 "$generate_cbor" /usr/local/bin/generate-cbor \
+    && install -m 0755 "$cbor" /usr/local/bin/cbor \
+    && sh /usr/local/bin/stage-hpc \
+      /opt/cardano-ledger-dijkstra \
+      /opt/hpc/dijkstra \
       /usr/local/bin/cbor
 
 # The normalization vectors pin the specification, so checking them is its own
 # stage: a stale vector fails here without blocking a build of the tool, and the
-# runtime image never depends on this stage.
-FROM builder AS vector-check
+# runtime image never depends on this stage. The vectors do not depend on the era,
+# so one toolchain checks them.
+FROM dijkstra-builder AS vector-check
 
 ARG CABAL_JOBS=8
 
@@ -173,7 +231,7 @@ RUN printf '%s\n' \
 # directory can be named as an argument and a failure prints the offending case
 # instead of a captured log path.
 RUN --mount=type=cache,id=cbor-blinklabs-9.6.7-3.12.1.0-3-store,target=/root/.cabal/store,sharing=locked \
-    --mount=type=cache,id=cbor-blinklabs-9.6.7-3.12.1.0-3-build,target=/opt/cardano-ledger/dist-newstyle,sharing=locked \
+    --mount=type=cache,id=cbor-blinklabs-9.6.7-3.12.1.0-3-build-dijkstra,target=/opt/cardano-ledger-dijkstra/dist-newstyle,sharing=locked \
     cabal build --jobs="${CABAL_JOBS}" \
       cardano-cbor-dataset:test:normalization-vectors \
     && check="$(cabal list-bin cardano-cbor-dataset:test:normalization-vectors | tail -n 1)" \
@@ -182,11 +240,15 @@ RUN --mount=type=cache,id=cbor-blinklabs-9.6.7-3.12.1.0-3-store,target=/root/.ca
 
 FROM ${HASKELL_IMAGE} AS runtime
 
-ARG CBOR_IMPLEMENTATION_COMMIT
+ARG CONWAY_IMPLEMENTATION_COMMIT
+ARG DIJKSTRA_IMPLEMENTATION_COMMIT
 
+# The image keeps the ledger commit of each era. At run time, `cbor-entrypoint` picks the toolchain of the era that a
+# command names, and exports the commit of that era as CBOR_IMPLEMENTATION_COMMIT for the reports.
 ENV LANG=C.UTF-8 \
     CBOR_REPORT_SCRIPT=/usr/local/bin/make-report.py \
-    CBOR_IMPLEMENTATION_COMMIT=${CBOR_IMPLEMENTATION_COMMIT}
+    CONWAY_IMPLEMENTATION_COMMIT=${CONWAY_IMPLEMENTATION_COMMIT} \
+    DIJKSTRA_IMPLEMENTATION_COMMIT=${DIJKSTRA_IMPLEMENTATION_COMMIT}
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends python3 \
@@ -194,16 +256,23 @@ RUN apt-get update \
 
 LABEL org.opencontainers.image.source="https://github.com/r2rationality/cardano-conway-cbor" \
       org.opencontainers.image.title="Cardano CBOR dataset generator and verifier" \
-      CBOR_IMPLEMENTATION_COMMIT="${CBOR_IMPLEMENTATION_COMMIT}"
+      CONWAY_IMPLEMENTATION_COMMIT="${CONWAY_IMPLEMENTATION_COMMIT}" \
+      DIJKSTRA_IMPLEMENTATION_COMMIT="${DIJKSTRA_IMPLEMENTATION_COMMIT}"
 
-COPY --from=builder /usr/local/bin/generate-cbor /usr/local/bin/generate-cbor
-COPY --from=builder /usr/local/bin/cbor /usr/local/bin/cbor
+COPY --from=conway-builder /usr/local/bin/generate-cbor /opt/conway/bin/generate-cbor
+COPY --from=conway-builder /usr/local/bin/cbor /opt/conway/bin/cbor
+COPY --from=dijkstra-builder /usr/local/bin/generate-cbor /opt/dijkstra/bin/generate-cbor
+COPY --from=dijkstra-builder /usr/local/bin/cbor /opt/dijkstra/bin/cbor
 COPY scripts/cbor-entrypoint /usr/local/bin/cbor-entrypoint
 COPY scripts/make-report.py /usr/local/bin/make-report.py
-COPY --from=builder /opt/hpc/mix/ /opt/hpc/mix/
-COPY --from=builder /opt/hpc/hpcdirs /opt/hpc/hpcdirs
-COPY --from=builder /opt/hpc/srcdirs /opt/hpc/srcdirs
-COPY --from=builder /opt/hpc/src/ /
+COPY --from=conway-builder /opt/hpc/conway/mix/ /opt/hpc/conway/mix/
+COPY --from=conway-builder /opt/hpc/conway/hpcdirs /opt/hpc/conway/hpcdirs
+COPY --from=conway-builder /opt/hpc/conway/srcdirs /opt/hpc/conway/srcdirs
+COPY --from=conway-builder /opt/hpc/conway/src/ /
+COPY --from=dijkstra-builder /opt/hpc/dijkstra/mix/ /opt/hpc/dijkstra/mix/
+COPY --from=dijkstra-builder /opt/hpc/dijkstra/hpcdirs /opt/hpc/dijkstra/hpcdirs
+COPY --from=dijkstra-builder /opt/hpc/dijkstra/srcdirs /opt/hpc/dijkstra/srcdirs
+COPY --from=dijkstra-builder /opt/hpc/dijkstra/src/ /
 COPY --from=crypto-builder /usr/local/lib/ /usr/local/lib/
 
 RUN ldconfig \

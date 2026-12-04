@@ -109,7 +109,9 @@ runBatch config target run = do
   result <- generateCbor config target run requested
   run' <- foldM (writeSample target) run (batchLines result)
 
-  let exhausted = if batchExhausted result then 1 else 0
+  -- A batch without output is fruitless too. Zaps that stay valid print nothing, and they do not count as attempts, so
+  -- without this the run never ends.
+  let exhausted = if batchExhausted result || null (batchLines result) then 1 else 0
   pure
     run'
       { attempts = attempts run + length (batchLines result) + exhausted,

@@ -14,6 +14,14 @@ setup:
 build:
     flox activate -d . -- cabal build --enable-tests all
 
+# Build the executable and the unit suite against the Conway ledger, in dist-newstyle-conway.
+build-conway:
+    flox activate -d . -- cabal build --project-file=cabal.project.conway --builddir=dist-newstyle-conway --enable-tests cardano-cbor-dataset:exe:cbor cardano-cbor-dataset:test:unit
+
+# Run the unit suite against the Conway ledger.
+test-conway:
+    flox activate -d . -- cabal test --project-file=cabal.project.conway --builddir=dist-newstyle-conway --enable-tests --test-show-details=direct cardano-cbor-dataset:test:unit
+
 # GHCi on the executable, for trying an expression.
 repl:
     flox activate -d . -- cabal repl cbor

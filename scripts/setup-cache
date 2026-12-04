@@ -42,7 +42,10 @@ checkout() {
   }
 }
 
-checkout cardano-ledger https://github.com/IntersectMBO/cardano-ledger.git "$(revision CBOR_IMPLEMENTATION_COMMIT)"
+# Each era names its own ledger revision. The checkout of Dijkstra is `.cache/cardano-ledger`, the one that the default
+# project builds, and the checkout of Conway is `.cache/cardano-ledger-conway`, built by `cabal.project.conway`.
+checkout cardano-ledger https://github.com/IntersectMBO/cardano-ledger.git "$(revision DIJKSTRA_IMPLEMENTATION_COMMIT)"
+checkout cardano-ledger-conway https://github.com/IntersectMBO/cardano-ledger.git "$(revision CONWAY_IMPLEMENTATION_COMMIT)"
 checkout libsodium https://github.com/input-output-hk/libsodium.git "$(revision LIBSODIUM_COMMIT)"
 checkout secp256k1 https://github.com/bitcoin-core/secp256k1.git "$(revision LIBSECP256K1_COMMIT)"
 checkout blst https://github.com/supranational/blst.git "$(revision LIBBLST_COMMIT)"
@@ -93,11 +96,12 @@ for name in libsodium libsecp256k1 libblst; do
   cp "$prefix/lib/pkgconfig/$name.pc" "$prefix/lib/pkgconfig/$name-any.pc"
 done
 
-# The checkout supplies source packages to this project's build, so it needs to
+# Each checkout supplies source packages to this project's build, so it needs to
 # see this package. A hand edited file is left alone.
-local_project=.cache/cardano-ledger/cabal.project.local
-if [ ! -f "$local_project" ]; then
-  cat > "$local_project" <<PROJECT
+for checkout_dir in cardano-ledger cardano-ledger-conway; do
+  local_project=.cache/$checkout_dir/cabal.project.local
+  if [ ! -f "$local_project" ]; then
+    cat > "$local_project" <<PROJECT
 packages: $project
 tests: False
 benchmarks: False
@@ -105,7 +109,8 @@ optimization: False
 package cardano-crypto-praos
   flags: -external-libsodium-vrf
 PROJECT
-fi
+  fi
+done
 
 PKG_CONFIG_PATH="$prefix/lib/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}" \
   pkg-config --print-errors --exists \
