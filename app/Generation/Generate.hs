@@ -87,7 +87,7 @@ data GenerationResult = GenerationResult
 -- | Generate samples for one rule and category. Return the number of generated samples.
 generateSamples :: Path Abs Dir -> EraSpec -> DatasetConfig -> GenerationRule -> SampleType -> IO (Sum Int)
 generateSamples staging era config rule sampleType = do
-  ruleDir <- staging <//> ruleNameText rule
+  ruleDir <- ruleDirectory staging rule
   let target = GenerationTarget era rule sampleType ruleDir
   let run = newGenerationRun config rule
   createSampleDirectories ruleDir sampleType
@@ -123,16 +123,18 @@ runBatch config target run = do
 keepPreviousSamples :: EraSpec -> [GenerationRule] -> Path Abs Dir -> Path Abs Dir -> IO ()
 keepPreviousSamples era generated previous staging = do
   ruleDirs <- listDirectoryNames previous
+  let generatedDirectories = Set.fromList (map generationRuleDirectory generated)
+      eraRules = generationRuleIndex era
   for_ ruleDirs $ \rule -> do
     source <- previous <//> rule
     target <- staging <//> rule
-    if rule `elem` map ruleNameText generated
+    if RuleDirectory rule `Set.member` generatedDirectories
       then
         -- keep the manual samples for that rule if we generated new samples
         copyManualSamples source target
       else
         -- keep all the samples for that rule if we did not generate new samples
-        when (RuleName rule `elem` ruleNames era) $
+        when (isRight (lookupDirectory eraRules (RuleDirectory rule))) $
           PathIO.copyDirRecur source target
 
 -- | Copy the manual samples from the source directory to the target directory

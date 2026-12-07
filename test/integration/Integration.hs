@@ -35,21 +35,24 @@ disagreements era = do
   let checker = newTermChecker specification
   directory <- resolveDir' ("dataset/" <> toString (renderEra era))
   divergent <- divergentSamples . configDivergences <$> readCorpusConfig directory
-  samples <- loadDatasetSamples directory
+  samples <- loadDatasetSamples specification directory
+  let rules = specRuleIndex specification
   -- We check samples concurrently because each sample is independent
   fmap catMaybes . forConcurrently samples $ \sample ->
-    evaluateNF $ (\reason -> renderSampleKey (sampleKey sample) <> ": " <> reason) <$> checkSample checker specification divergent sample
+    evaluateNF $
+      (\reason -> renderSampleKey (sampleKey sample) <> ": " <> reason)
+        <$> checkSample checker specification rules divergent sample
 
 -- | The reason why the CDDL schema and the obligations disagree on a sample, if they do.
-checkSample :: TermChecker -> HuddleSpec -> Set SampleKey -> Sample -> Maybe Text
-checkSample checker specification divergent sample
+checkSample :: TermChecker -> HuddleSpec -> SpecRuleIndex -> Set SampleKey -> Sample -> Maybe Text
+checkSample checker specification rules divergent sample
   | not isCddlOk && areObligationsMet = Just "cddl refuses it, but it breaks no obligation"
   | isCddlOk && not areObligationsMet && not explained =
       Just "it breaks an obligation, but cddl and the node accept it, and it is not divergent"
   | otherwise = Nothing
   where
     key = sampleKey sample
-    rule = sampleKeyRule key
+    rule = either error id $ lookupDirectory rules (sampleKeyDirectory key)
     value = sampleCbor sample
     isCddlOk = isCddlValid specification rule (toTerm value)
     areObligationsMet = meetsObligations checker rule value

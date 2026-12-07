@@ -11,7 +11,7 @@ import Coverage.Report.Regressions
 import Coverage.Report.SpecCoverage
 import Data.Text qualified as T
 import Generation.EraSpec (Era (..))
-import Generation.SampleType (SampleCategory (..), SampleKey (..), SampleName (..), SampleType (..))
+import Generation.SampleType (RuleDirectory (..), SampleCategory (..), SampleKey (..), SampleName (..), SampleType (..), ruleDirectoryName)
 import Test.Hspec
 
 -- | The coverage page, built from numbers rather than from a corpus.
@@ -148,7 +148,7 @@ measured name fulfilled outstanding untested =
       ruleCounts = CoverageCounts fulfilled outstanding 0 untested,
       ruleText = name <> " = uint",
       ruleObligations =
-        replicate fulfilled (line (Sampled (Met (SampleKey (Name name) (SampleName ManualInvalid "not-array")))))
+        replicate fulfilled (line (Sampled (Met (SampleKey (RuleDirectory name) (SampleName ManualInvalid "not-array")))))
           <> replicate outstanding (line (Sampled Unmet))
           <> replicate untested (line (Sampled Undecided))
     }

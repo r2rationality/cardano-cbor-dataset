@@ -17,7 +17,7 @@ import Coverage.Report.SpecCoverage
 import Coverage.Report.TermChecker
 import Data.ByteString qualified as BS
 import Generation.DatasetConfig
-import Generation.SampleType (SampleCategory (..), SampleKey (..), SampleName (..), SampleType (..))
+import Generation.SampleType (RuleDirectory (..), SampleCategory (..), SampleKey (..), SampleName (..), SampleType (..), ruleDirectoryName)
 import Test.Hspec
 
 spec = describe "Fulfilling the redeemers lower bounds" $ do
@@ -129,7 +129,7 @@ waiving :: Name -> ObligationKind -> Divergence
 waiving rule kind =
   Divergence
     { divergenceKind = IncorrectSpecification (WaivedObligation rule (trailOf [StepChoice 1 ShapeMap]) kind),
-      divergenceSamples = SampleKey rule (SampleName ManualValid "repeated-key") :| [],
+      divergenceSamples = SampleKey (ruleDirectoryName rule) (SampleName ManualValid "repeated-key") :| [],
       divergenceReason = "an empty redeemers map is what the ledger writes"
     }
 
@@ -141,7 +141,7 @@ validSample = manualSample ManualValid
 
 manualSample :: SampleType -> Name -> Text -> [Word8] -> Sample
 manualSample kind rule name bytes =
-  either error id (readSample (SampleKey rule (SampleName kind name)) (BS.pack bytes))
+  either error id (readSample (SampleKey (ruleDirectoryName rule) (SampleName kind name)) (BS.pack bytes))
 
 -- | The two lower bounds of @redeemers@, with their status, keyed by where the bound is stated.
 statuses :: [Sample] -> [(Text, Text)]

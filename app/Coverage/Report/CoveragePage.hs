@@ -2,7 +2,7 @@ module Coverage.Report.CoveragePage where
 
 import Base.Paths
 import Codec.CBOR.Cuddle.CDDL (Name (..))
-import Coverage.Obligations.Divergence (Divergence (..), WaivedObligation (..), divergenceKindName, divergenceRules, waivedObligation)
+import Coverage.Obligations.Divergence (Divergence (..), WaivedObligation (..), divergenceKindName, isAboutRule, waivedObligation)
 import Coverage.Obligations.Obligation (Demand (..), renderKind)
 import Coverage.Obligations.Trail (renderTrail)
 import Coverage.Report.CoverageData
@@ -11,7 +11,7 @@ import Data.Text qualified as T
 import Data.Traversable (for)
 import Generation.Dataset (renderSampleName)
 import Generation.EraSpec (Era (..), renderEra)
-import Generation.SampleType (SampleKey (..), renderSampleCategory)
+import Generation.SampleType (RuleDirectory (..), SampleKey (..), renderSampleCategory)
 import Path
 import Path.IO qualified as PathIO
 
@@ -240,7 +240,7 @@ eraSection pins era =
 -- beside the corpora.
 sampleLink :: Text -> SampleKey -> Text
 sampleLink corpus key =
-  let sample = unName (sampleKeyRule key) <> "/" <> renderSampleName (sampleKeyName key)
+  let sample = unRuleDirectory (sampleKeyDirectory key) <> "/" <> renderSampleName (sampleKeyName key)
    in "<a href=\"../" <> escape corpus <> "/" <> escape sample <> "\">" <> escape sample <> "</a>"
 
 -- | The numbers a reader wants before any table.
@@ -320,7 +320,7 @@ ruleRow corpus divergences rule =
       | otherwise = " expandable"
 
     -- The divergences about the rule, whether or not they settle one of its obligations.
-    divergenceCount = length (filter ((ruleName rule `elem`) . divergenceRules) divergences)
+    divergenceCount = length (filter (isAboutRule (ruleName rule)) divergences)
     divergent
       | divergenceCount > 0 = " divergent"
       | otherwise = ""
@@ -362,7 +362,7 @@ detailRow corpus divergences rule
       ]
   where
     settlesNothing divergence =
-      isNothing (waivedObligation (divergenceKind divergence)) && ruleName rule `elem` divergenceRules divergence
+      isNothing (waivedObligation (divergenceKind divergence)) && isAboutRule (ruleName rule) divergence
 
 -- | A divergence that settles no obligation of the rule, such as a decoder exception, with its reason and samples. It
 -- has no obligation row to sit on, so it comes before the obligations.

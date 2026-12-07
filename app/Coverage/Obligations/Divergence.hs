@@ -6,7 +6,7 @@ import Coverage.Obligations.Trail (Absolute, Trail, renderTrail)
 import Data.Aeson
 import Data.Aeson.Types (Pair, Parser)
 import Data.Set qualified as Set
-import Generation.SampleType (SampleKey (..), SampleName (..), SampleType (..), renderSampleKey, sampleDirectory)
+import Generation.SampleType (SampleKey (..), SampleName (..), SampleType (..), renderSampleKey, ruleDirectoryName, sampleDirectory)
 
 -- | A place where the Haskell node and the specification disagree, and why.
 --
@@ -23,7 +23,7 @@ import Generation.SampleType (SampleKey (..), SampleName (..), SampleType (..), 
 -- refuses under @manual-valid@, finds the reason here.
 data Divergence = Divergence
   { divergenceKind :: DivergenceKind,
-    -- | The samples that show the divergence, named @<rule>/<sample type>/<stem>@
+    -- | The samples that show the divergence, named @<rule directory>/<sample type>/<stem>@
     divergenceSamples :: NonEmpty SampleKey,
     divergenceReason :: Text
   }
@@ -159,11 +159,11 @@ instance FromJSON Divergence where
           )
     Divergence kind named <$> o .: "reason"
 
--- | The rules that a divergence is about: the rule of the obligation that it settles, or else the rules of its samples.
-divergenceRules :: Divergence -> [Name]
-divergenceRules divergence = case waivedObligation (divergenceKind divergence) of
-  Just named -> [waivedRule named]
-  Nothing -> ordNub (sampleKeyRule <$> toList (divergenceSamples divergence))
+-- | Whether a divergence is about a rule: the rule of the obligation that it settles, or else a rule of its samples.
+isAboutRule :: Name -> Divergence -> Bool
+isAboutRule rule divergence = case waivedObligation (divergenceKind divergence) of
+  Just named -> waivedRule named == rule
+  Nothing -> any ((== ruleDirectoryName rule) . sampleKeyDirectory) (divergenceSamples divergence)
 
 -- | Every sample that the divergences name.
 divergentSamples :: [Divergence] -> Set SampleKey

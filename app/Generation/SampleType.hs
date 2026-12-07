@@ -2,6 +2,8 @@ module Generation.SampleType where
 
 import Codec.CBOR.Cuddle.CDDL (Name (..))
 import Data.Aeson (FromJSON (..), ToJSON (..), withText)
+import Data.Char (isAsciiLower, isAsciiUpper, isDigit)
+import Data.Map.Strict qualified as Map
 import Data.Text qualified as T
 
 -- | Type of sample. A sample produced by the generator or manually created then validated by a Haskell node decoder to
@@ -90,17 +92,60 @@ data SampleName = SampleName
   }
   deriving (Eq, Ord, Show)
 
--- | One sample of a corpus: its rule, and its name in the rule.
+-- | The directory that holds the samples of a rule, relative to the corpus.
+--
+-- A rule name can hold characters that some file systems refuse in a path, such as @<@ and @>@ in
+-- @%constr<plutus_data>@. The directory name keeps only ASCII letters, digits, @-@ and @.@, so a corpus can be checked
+-- out on Windows, macOS and Linux alike.
+newtype RuleDirectory = RuleDirectory {unRuleDirectory :: Text}
+  deriving (Eq, Ord, Show, IsString)
+
+-- | The directory of a rule: every run of other characters becomes one @-@, and none starts or ends the name, so
+-- @%constr<plutus_data>@ becomes @constr-plutus-data@ and @addr_keyhash@ becomes @addr-keyhash@.
+ruleDirectoryName :: Name -> RuleDirectory
+ruleDirectoryName (Name rule) =
+  RuleDirectory $ T.intercalate "-" $ filter (not . T.null) $ T.split (not . isPortableChar) rule
+
+-- | Whether every file system accepts this character in a path name: an ASCII letter, a digit, @-@ or @.@.
+isPortableChar :: Char -> Bool
+isPortableChar c = isAsciiUpper c || isAsciiLower c || isDigit c || c == '-' || c == '.'
+
+-- | Rules, or what stands for them, keyed by the directory of the rule, with the name of the rule.
+--
+-- Made once for a set of rules, so that finding the rule of a directory, or of each sample in it, is a lookup and does
+-- not make the directory name of every rule again.
+newtype DirectoryIndex a = DirectoryIndex {directoryIndexEntries :: Map RuleDirectory [(Name, a)]}
+
+-- | Index values by the directory of their rule.
+directoryIndex :: (a -> Name) -> [a] -> DirectoryIndex a
+directoryIndex nameOf values =
+  DirectoryIndex $ Map.fromListWith (flip (<>)) $ do
+    value <- values
+    let name = nameOf value
+    pure (ruleDirectoryName name, [(name, value)])
+
+-- | The rule whose samples this directory holds. Fails when no rule has this directory, or when two rules share it,
+-- since the samples of one could then not be told from the samples of the other.
+lookupDirectory :: DirectoryIndex a -> RuleDirectory -> Either Text a
+lookupDirectory (DirectoryIndex index) directory = case Map.findWithDefault [] directory index of
+  [(_, value)] -> Right value
+  [] -> Left (quoted <> " is not the directory of a rule of the specification")
+  shared -> Left (quoted <> " is the directory of several rules: " <> T.intercalate ", " (map (unName . fst) shared))
+  where
+    quoted = "'" <> unRuleDirectory directory <> "'"
+
+-- | One sample of a corpus: the directory of its rule, and its name in the rule.
 data SampleKey = SampleKey
-  { sampleKeyRule :: Name,
+  { sampleKeyDirectory :: RuleDirectory,
     sampleKeyName :: SampleName
   }
   deriving (Eq, Ord, Show)
 
--- | @\<rule\>\/\<sample type\>\/\<stem\>@, relative to the corpus, for example @certificates/manual-invalid/bare-empty@.
--- The results file and the waivers name a sample by this text.
+-- | @\<rule directory\>\/\<sample type\>\/\<stem\>@, relative to the corpus, for example
+-- @certificates/manual-invalid/bare-empty@. The results file and the waivers name a sample by this text.
 renderSampleKey :: SampleKey -> Text
-renderSampleKey (SampleKey (Name rule) (SampleName kind stem)) = T.intercalate "/" [rule, sampleDirectory kind, stem]
+renderSampleKey (SampleKey (RuleDirectory rule) (SampleName kind stem)) =
+  T.intercalate "/" [rule, sampleDirectory kind, stem]
 
 -- | Read a key written by 'renderSampleKey'.
 parseSampleKey :: Text -> Either Text SampleKey
@@ -109,8 +154,8 @@ parseSampleKey text = case T.splitOn "/" text of
     | not (T.null rule),
       not (T.null stem),
       Just kind <- fromSampleDirectory directory ->
-        Right (SampleKey (Name rule) (SampleName kind stem))
-  _ -> Left ("not a sample: " <> text <> ", expected <rule>/<sample type>/<stem>")
+        Right (SampleKey (RuleDirectory rule) (SampleName kind stem))
+  _ -> Left ("not a sample: " <> text <> ", expected <rule directory>/<sample type>/<stem>")
 
 instance ToJSON SampleKey where
   toJSON = toJSON . renderSampleKey

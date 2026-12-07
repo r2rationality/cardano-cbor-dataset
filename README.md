@@ -163,8 +163,10 @@ A divergence records a place where the Haskell node and the specification disagr
    `validator.gen.choice[0:tag258].tag258` (see [Paths](COVERAGE.md#paths)).
  - `obligation`: the obligation that the divergence settles, in its JSON form, for example
    `{"tag": "TooFew", "contents": 1}` for "fewer than 1 entry".
- - `samples`: at least one manual sample that shows the divergence, named `<rule>/<sample type>/<stem>`, for example
-   `certificates/manual-invalid/bare-empty`. The kind decides the sample type (see the table above).
+ - `samples`: at least one manual sample that shows the divergence, named `<rule directory>/<sample type>/<stem>`,
+   for example `certificates/manual-invalid/bare-empty`. A rule directory has only letters, digits, `-` and `.`
+   (see [Output layout](GENERATION.md#output-layout)), so the samples of `%constr<plutus_data>` are in
+   `constr-plutus-data`. The kind decides the sample type (see the table above).
  - `reason`: why the node and the specification disagree. The coverage report shows it.
 
 The coverage report gives a waived obligation the verdict **Waived**, not **Outstanding** (see
@@ -186,7 +188,7 @@ An edge case might be difficult to generate, either because the Huddle generator
 might take a great number of samples to generate it.
 
 In this situation we can add individual samples in the `manual-valid` and `manual-invalid` directories for a given rule.
-For example `conway/voting_procedures/manual-invalid/empty.input.cbor` contains an example of
+For example `conway/voting-procedures/manual-invalid/empty.input.cbor` contains an example of
 `voting_procedures` with an empty map.
 
 #### Coverage reporting
@@ -319,8 +321,8 @@ Node implementors must produce a JSON report with the following format. The file
   "dataset_commit": "f7b3b4e7f8cbf9b585f82153d60b3f6065a5b513",
   "implementation_commit": "6176e413b2be9880c23cedbdaa899f9752693b22",
   "results": {
-    "auxiliary_data/valid/00003-2f2bacfd41c291d4.input.cbor": true,
-    "auxiliary_data/invalid-zap-1/00001-example.input.cbor": "decode: succeeded when expected to fail"
+    "auxiliary-data/valid/00003-2f2bacfd41c291d4.input.cbor": true,
+    "auxiliary-data/invalid-zap-1/00001-example.input.cbor": "decode: succeeded when expected to fail"
   }
 }
 ```
