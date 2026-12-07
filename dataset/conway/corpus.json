@@ -25,7 +25,7 @@
       "obligation": {"tag": "DuplicateKey"},
       "kind": "incorrect-specification",
       "samples": [
-        "plutus_data/manual-valid/repeated-key"
+        "plutus-data/manual-valid/repeated-key"
       ],
       "reason": "A plutus data map is a list of pairs that scripts read in order, so a repeated key stays as written. Nothing refuses it."
     },
@@ -68,8 +68,8 @@
       "kind": "verified-by-parent",
       "reason": "OSet decodes an empty set. The transaction body decoder refuses it at key 20, the only field that carries proposal procedures.",
       "samples": [
-        "proposal_procedures/manual-invalid/bare-empty",
-        "proposal_procedures/manual-invalid/tagged-empty"
+        "proposal-procedures/manual-invalid/bare-empty",
+        "proposal-procedures/manual-invalid/tagged-empty"
       ]
     },
     {
@@ -79,8 +79,8 @@
       "kind": "verified-by-parent",
       "reason": "OSet decodes an empty set. The transaction body decoder refuses it at key 20, the only field that carries proposal procedures.",
       "samples": [
-        "proposal_procedures/manual-invalid/bare-empty",
-        "proposal_procedures/manual-invalid/tagged-empty"
+        "proposal-procedures/manual-invalid/bare-empty",
+        "proposal-procedures/manual-invalid/tagged-empty"
       ]
     },
     {
@@ -100,7 +100,7 @@
       "kind": "verified-by-parent",
       "reason": "VotingProcedures decodes an empty map. The transaction body decoder refuses it at key 19, the only field that carries voting procedures.",
       "samples": [
-        "voting_procedures/manual-invalid/empty"
+        "voting-procedures/manual-invalid/empty"
       ]
     },
     {
@@ -127,7 +127,7 @@
       "path": "gen.tag30.array[1]",
       "obligation": {"tag": "AcceptBoundary", "contents": 0},
       "samples": [
-        "unit_interval/manual-invalid/denominator-zero"
+        "unit-interval/manual-invalid/denominator-zero"
       ],
       "reason": "A zero denominator is valid CDDL, but it makes no ratio, so the decoder refuses it."
     },
@@ -157,7 +157,7 @@
       "path": ".",
       "obligation": {"tag": "AcceptIndefinite"},
       "samples": [
-        "ex_unit_prices/manual-invalid/indefinite-array"
+        "ex-unit-prices/manual-invalid/indefinite-array"
       ],
       "reason": "The record decoder (RecD) refuses an indefinite array: it looks for the break byte before it reads the fields."
     },
@@ -167,7 +167,7 @@
       "path": ".",
       "obligation": {"tag": "AcceptIndefinite"},
       "samples": [
-        "ex_units/manual-invalid/indefinite-array"
+        "ex-units/manual-invalid/indefinite-array"
       ],
       "reason": "The record decoder (RecD) refuses an indefinite array: it looks for the break byte before it reads the fields."
     },
@@ -177,7 +177,7 @@
       "path": ".",
       "obligation": {"tag": "AcceptIndefinite"},
       "samples": [
-        "gov_action_id/manual-invalid/indefinite-array"
+        "gov-action-id/manual-invalid/indefinite-array"
       ],
       "reason": "The record decoder (RecD) refuses an indefinite array: it looks for the break byte before it reads the fields."
     },
@@ -187,7 +187,7 @@
       "path": "array[5].value",
       "obligation": {"tag": "AcceptIndefinite"},
       "samples": [
-        "header_body/manual-invalid/vrf-result-indefinite"
+        "header-body/manual-invalid/vrf-result-indefinite"
       ],
       "reason": "The decoder reads this array with decodeListLen, which accepts a definite length only."
     },
@@ -246,29 +246,29 @@
       "path": ".",
       "obligation": {"tag": "AcceptIndefinite"},
       "samples": [
-        "header_body/manual-invalid/indefinite-array-01",
-        "header_body/manual-invalid/indefinite-array-02",
-        "header_body/manual-invalid/indefinite-array-03",
-        "header_body/manual-invalid/indefinite-array-04",
-        "header_body/manual-invalid/indefinite-array-05",
-        "header_body/manual-invalid/indefinite-array-06",
-        "header_body/manual-invalid/indefinite-array-07",
-        "header_body/manual-invalid/indefinite-array-08",
-        "header_body/manual-invalid/indefinite-array-09",
-        "header_body/manual-invalid/indefinite-array-10",
-        "header_body/manual-invalid/indefinite-array-11",
-        "header_body/manual-invalid/indefinite-array-12",
-        "header_body/manual-invalid/indefinite-array-13",
-        "header_body/manual-invalid/indefinite-array-14",
-        "header_body/manual-invalid/indefinite-array-15",
-        "header_body/manual-invalid/indefinite-array-16",
-        "header_body/manual-invalid/indefinite-array-17",
-        "header_body/manual-invalid/indefinite-array-18",
-        "header_body/manual-invalid/indefinite-array-19",
-        "header_body/manual-invalid/indefinite-array-20",
-        "header_body/manual-invalid/indefinite-array-21",
-        "header_body/manual-invalid/indefinite-array-22",
-        "header_body/manual-invalid/indefinite-array-23"
+        "header-body/manual-invalid/indefinite-array-01",
+        "header-body/manual-invalid/indefinite-array-02",
+        "header-body/manual-invalid/indefinite-array-03",
+        "header-body/manual-invalid/indefinite-array-04",
+        "header-body/manual-invalid/indefinite-array-05",
+        "header-body/manual-invalid/indefinite-array-06",
+        "header-body/manual-invalid/indefinite-array-07",
+        "header-body/manual-invalid/indefinite-array-08",
+        "header-body/manual-invalid/indefinite-array-09",
+        "header-body/manual-invalid/indefinite-array-10",
+        "header-body/manual-invalid/indefinite-array-11",
+        "header-body/manual-invalid/indefinite-array-12",
+        "header-body/manual-invalid/indefinite-array-13",
+        "header-body/manual-invalid/indefinite-array-14",
+        "header-body/manual-invalid/indefinite-array-15",
+        "header-body/manual-invalid/indefinite-array-16",
+        "header-body/manual-invalid/indefinite-array-17",
+        "header-body/manual-invalid/indefinite-array-18",
+        "header-body/manual-invalid/indefinite-array-19",
+        "header-body/manual-invalid/indefinite-array-20",
+        "header-body/manual-invalid/indefinite-array-21",
+        "header-body/manual-invalid/indefinite-array-22",
+        "header-body/manual-invalid/indefinite-array-23"
       ],
       "reason": "The header body is read with the record decoder (RecD), which refuses an indefinite array: it looks for the break byte before it reads the fields."
     },
@@ -278,7 +278,7 @@
       "path": ".",
       "obligation": {"tag": "AcceptIndefinite"},
       "samples": [
-        "proposal_procedure/manual-invalid/indefinite-array"
+        "proposal-procedure/manual-invalid/indefinite-array"
       ],
       "reason": "The record decoder (RecD) refuses an indefinite array: it looks for the break byte before it reads the fields."
     },
@@ -309,7 +309,7 @@
       "path": ".",
       "obligation": {"tag": "AcceptIndefinite"},
       "samples": [
-        "voting_procedure/manual-invalid/indefinite-array"
+        "voting-procedure/manual-invalid/indefinite-array"
       ],
       "reason": "The record decoder (RecD) refuses an indefinite array: it looks for the break byte before it reads the fields."
     },
@@ -319,7 +319,7 @@
       "path": "choice[1:tag2]",
       "obligation": {"tag": "AcceptWideHead"},
       "samples": [
-        "big_int/manual-invalid/wide-tag-2"
+        "big-int/manual-invalid/wide-tag-2"
       ],
       "reason": "plutus-core reads a bignum only where cborg reports the exact bytes c2: any other spelling of the tag reads as a constructor tag, and 2 is not one, so the decoder refuses it."
     },
@@ -329,7 +329,7 @@
       "path": "choice[2:tag3]",
       "obligation": {"tag": "AcceptWideHead"},
       "samples": [
-        "big_int/manual-invalid/wide-tag-3"
+        "big-int/manual-invalid/wide-tag-3"
       ],
       "reason": "plutus-core reads a bignum only where cborg reports the exact bytes c3: any other spelling of the tag reads as a constructor tag, and 3 is not one, so the decoder refuses it."
     },
@@ -339,7 +339,7 @@
       "path": ".",
       "obligation": {"tag": "AcceptWidestHead"},
       "samples": [
-        "babbage_transaction_output/manual-invalid/widest-map-head"
+        "babbage-transaction-output/manual-invalid/widest-map-head"
       ],
       "reason": "The decoder picks the map or the list encoding from the token type. cborg reports an 8-byte head as TypeMapLen64, which it does not list, so the map is read as a list and refused."
     },
@@ -359,7 +359,7 @@
       "path": "choice[1:tag2]",
       "obligation": {"tag": "AcceptWidestHead"},
       "samples": [
-        "big_int/manual-invalid/widest-tag-2"
+        "big-int/manual-invalid/widest-tag-2"
       ],
       "reason": "plutus-core reads a bignum only where cborg reports the exact bytes c2: any other spelling of the tag reads as a constructor tag, and 2 is not one, so the decoder refuses it."
     },
@@ -369,7 +369,7 @@
       "path": "choice[2:tag3]",
       "obligation": {"tag": "AcceptWidestHead"},
       "samples": [
-        "big_int/manual-invalid/widest-tag-3"
+        "big-int/manual-invalid/widest-tag-3"
       ],
       "reason": "plutus-core reads a bignum only where cborg reports the exact bytes c3: any other spelling of the tag reads as a constructor tag, and 3 is not one, so the decoder refuses it."
     },
@@ -379,9 +379,9 @@
       "path": ".",
       "obligation": {"tag": "AcceptDefinite"},
       "samples": [
-        "%multiasset<positive_coin>/manual-invalid/too-many-assets-one-policy",
-        "%multiasset<positive_coin>/manual-invalid/too-many-assets-three-policies",
-        "%multiasset<positive_coin>/manual-invalid/too-many-policies-empty-names"
+        "multiasset-positive-coin/manual-invalid/too-many-assets-one-policy",
+        "multiasset-positive-coin/manual-invalid/too-many-assets-three-policies",
+        "multiasset-positive-coin/manual-invalid/too-many-policies-empty-names"
       ],
       "reason": "The ledger keeps a multi-asset value in a compact form of at most 65535 bytes, and the decoder refuses a larger one. Each asset counts 44 bytes and each policy 28 bytes, whatever the length of the names."
     },
@@ -415,7 +415,7 @@
       "obligation": {"tag": "ViolateSizeAbove", "contents": 64},
       "kind": "incorrect-specification",
       "samples": [
-        "bounded_bytes/manual-valid/chunks-above-the-size-limit"
+        "bounded-bytes/manual-valid/chunks-above-the-size-limit"
       ],
       "reason": "The decoder holds each chunk of a byte string to 64 bytes and does not add the chunks up, so a byte string of any length is read when it is written in chunks of at most 64 bytes."
     },
@@ -425,7 +425,7 @@
       "obligation": {"tag": "WrongReference", "contents": "bounded_bytes"},
       "kind": "incorrect-specification",
       "samples": [
-        "plutus_data/manual-valid/bytes-chunks-above-the-size-limit"
+        "plutus-data/manual-valid/bytes-chunks-above-the-size-limit"
       ],
       "reason": "The decoder holds each chunk of a byte string to 64 bytes and does not add the chunks up, so a byte string of any length is read when it is written in chunks of at most 64 bytes."
     },
@@ -435,8 +435,8 @@
       "path": "choice[3:(int/tag2/tag3)]",
       "obligation": {"tag": "AcceptBranch"},
       "samples": [
-        "plutus_data/manual-invalid/bignum-chunk-above-the-size-limit",
-        "plutus_data/manual-invalid/negative-bignum-chunk-above-the-size-limit"
+        "plutus-data/manual-invalid/bignum-chunk-above-the-size-limit",
+        "plutus-data/manual-invalid/negative-bignum-chunk-above-the-size-limit"
       ],
       "reason": "The decoder holds each chunk of the payload of a bignum to 64 bytes inside plutus data, and refuses a chunk of 65 bytes, but the specification states no size for it here."
     },
@@ -446,10 +446,10 @@
       "path": "choice[3:(int/tag2/tag3)]",
       "obligation": {"tag": "AcceptBranch"},
       "samples": [
-        "plutus_data/manual-invalid/bignum-with-a-wide-tag",
-        "plutus_data/manual-invalid/bignum-with-a-widest-tag",
-        "plutus_data/manual-invalid/negative-bignum-with-a-wide-tag",
-        "plutus_data/manual-invalid/negative-bignum-with-a-widest-tag"
+        "plutus-data/manual-invalid/bignum-with-a-wide-tag",
+        "plutus-data/manual-invalid/bignum-with-a-widest-tag",
+        "plutus-data/manual-invalid/negative-bignum-with-a-wide-tag",
+        "plutus-data/manual-invalid/negative-bignum-with-a-widest-tag"
       ],
       "reason": "The decoder reads the tag of a bignum inside plutus data as the shortest head of the number 2 or 3, and refuses the same tag written in a longer head. The specification states no such rule. The tag of a constructor can be written in a longer head."
     },
@@ -459,7 +459,7 @@
       "obligation": {"tag": "NegativeInteger"},
       "kind": "incorrect-specification",
       "samples": [
-        "unit_interval/manual-valid/negative-ratio-reduces-in-range"
+        "unit-interval/manual-valid/negative-ratio-reduces-in-range"
       ],
       "reason": "The decoder reads the two numbers as a ratio of integers of any sign and size, reduces it, and only then checks the range. A pair that reduces into range is accepted."
     },
@@ -469,7 +469,7 @@
       "obligation": {"tag": "NegativeInteger"},
       "kind": "incorrect-specification",
       "samples": [
-        "unit_interval/manual-valid/negative-ratio-reduces-in-range"
+        "unit-interval/manual-valid/negative-ratio-reduces-in-range"
       ],
       "reason": "The decoder reads the two numbers as a ratio of integers of any sign and size, reduces it, and only then checks the range. A pair that reduces into range is accepted."
     },
@@ -479,7 +479,7 @@
       "obligation": {"tag": "WrongType", "contents": "PrimUInt"},
       "kind": "incorrect-specification",
       "samples": [
-        "unit_interval/manual-valid/bignum-ratio-reduces-in-range"
+        "unit-interval/manual-valid/bignum-ratio-reduces-in-range"
       ],
       "reason": "The decoder reads the two numbers as a ratio of integers of any sign and size, reduces it, and only then checks the range. A pair of bignums that reduces into range is accepted."
     },
@@ -489,7 +489,7 @@
       "obligation": {"tag": "WrongType", "contents": "PrimUInt"},
       "kind": "incorrect-specification",
       "samples": [
-        "unit_interval/manual-valid/bignum-ratio-reduces-in-range"
+        "unit-interval/manual-valid/bignum-ratio-reduces-in-range"
       ],
       "reason": "The decoder reads the two numbers as a ratio of integers of any sign and size, reduces it, and only then checks the range. A pair of bignums that reduces into range is accepted."
     },
@@ -499,8 +499,8 @@
       "obligation": {"tag": "WrongType", "contents": "PrimUInt"},
       "kind": "incorrect-specification",
       "samples": [
-        "nonnegative_interval/manual-valid/bignum-numerator-reduces-in-range",
-        "nonnegative_interval/manual-valid/bignum-ratio-reduces-in-range"
+        "nonnegative-interval/manual-valid/bignum-numerator-reduces-in-range",
+        "nonnegative-interval/manual-valid/bignum-ratio-reduces-in-range"
       ],
       "reason": "The decoder reads the two numbers as a ratio of integers of any size, reduces it, and only then checks the range. A bignum numerator is accepted when the reduced ratio fits."
     },
@@ -510,7 +510,7 @@
       "obligation": {"tag": "AboveRange", "contents": 18446744073709551615},
       "kind": "incorrect-specification",
       "samples": [
-        "nonnegative_interval/manual-valid/bignum-ratio-reduces-in-range"
+        "nonnegative-interval/manual-valid/bignum-ratio-reduces-in-range"
       ],
       "reason": "The decoder reads the two numbers as a ratio of integers of any size, reduces it, and only then checks the range. A denominator above max_word64 is accepted when the reduced ratio fits."
     }

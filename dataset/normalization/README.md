@@ -18,7 +18,7 @@ against this table by hand rather than taken on trust from the reference impleme
 | 8   | non-minimal-int     | `1805`               | `05`                 | Heads are minimized                             |
 | 9   | unsorted-map-keys   | `a202010102`         | `a202010102`         | Key order is observable in Cardano, so it stays |
 | 10  | duplicate-map-keys  | `a201020103`         | `a201020103`         | Duplicate keys are content, not form            |
-| 11  | uint-2^64-1         | `1bffffffffffffffff` | `1bffffffffffffffff` | The top of `uint64` must not become a bignum    |
+| 11  | uint64-max          | `1bffffffffffffffff` | `1bffffffffffffffff` | The top of `uint64` must not become a bignum    |
 | 12  | tag-30-rational     | `d81e820102`         | `d81e820102`         | A known tag survives                            |
 | 13  | tag-259-map         | `d90103a10102`       | `d90103a10102`       | A tag wrapping a definite map survives          |
 | 14  | unknown-tag-1295    | `d9050f01`           | `d9050f01`           | An unrecognized tag number survives             |
