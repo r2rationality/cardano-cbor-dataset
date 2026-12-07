@@ -29,7 +29,7 @@
       "kind": "verified-by-parent",
       "reason": "VotingProcedures decodes an empty map. The transaction body decoder refuses it at key 19, in a transaction and in a sub-transaction.",
       "samples": [
-        "voting_procedures/manual-invalid/empty"
+        "voting-procedures/manual-invalid/empty"
       ]
     },
     {
@@ -51,7 +51,7 @@
       "path": "gen.tag30.array[1]",
       "obligation": {"tag": "AcceptBoundary", "contents": 0},
       "samples": [
-        "unit_interval/manual-invalid/denominator-zero"
+        "unit-interval/manual-invalid/denominator-zero"
       ],
       "reason": "A zero denominator is valid CDDL, but it makes no ratio, so the decoder refuses it."
     },
@@ -71,7 +71,7 @@
       "obligation": {"tag": "DuplicateKey"},
       "kind": "incorrect-specification",
       "samples": [
-        "plutus_data/manual-valid/repeated-key"
+        "plutus-data/manual-valid/repeated-key"
       ],
       "reason": "A plutus data map is a list of pairs that scripts read in order, so a repeated key stays as written. Nothing refuses it."
     },
@@ -84,7 +84,7 @@
       },
       "kind": "verified-by-parent",
       "samples": [
-        "account_balance_intervals/manual-invalid/empty"
+        "account-balance-intervals/manual-invalid/empty"
       ],
       "reason": "AccountBalanceIntervals decodes an empty map. The transaction body decoder refuses it at key 26, in a transaction and in a sub-transaction."
     },
@@ -97,7 +97,7 @@
       },
       "kind": "incorrect-specification",
       "samples": [
-        "transaction_witness_set/manual-valid/bootstrap-witnesses-empty"
+        "transaction-witness-set/manual-valid/bootstrap-witnesses-empty"
       ],
       "reason": "The Dijkstra witness set decodes an empty set of bootstrap witnesses, in a witness set and in a transaction. Conway refuses it."
     },
@@ -107,7 +107,7 @@
       "path": "choice[1:tag2]",
       "obligation": {"tag": "AcceptWideHead"},
       "samples": [
-        "big_int/manual-invalid/wide-tag-2"
+        "big-int/manual-invalid/wide-tag-2"
       ],
       "reason": "plutus-core reads a bignum only where cborg reports the exact bytes c2: any other spelling of the tag reads as a constructor tag, and 2 is not one, so the decoder refuses it."
     },
@@ -117,7 +117,7 @@
       "path": "choice[2:tag3]",
       "obligation": {"tag": "AcceptWideHead"},
       "samples": [
-        "big_int/manual-invalid/wide-tag-3"
+        "big-int/manual-invalid/wide-tag-3"
       ],
       "reason": "plutus-core reads a bignum only where cborg reports the exact bytes c3: any other spelling of the tag reads as a constructor tag, and 3 is not one, so the decoder refuses it."
     },
@@ -127,7 +127,7 @@
       "path": ".",
       "obligation": {"tag": "AcceptWidestHead"},
       "samples": [
-        "babbage_transaction_output/manual-invalid/widest-map-head"
+        "babbage-transaction-output/manual-invalid/widest-map-head"
       ],
       "reason": "The decoder picks the map or the list encoding from the token type. cborg reports an 8-byte head as TypeMapLen64, which it does not list, so the map is read as a list and refused."
     },
@@ -147,7 +147,7 @@
       "path": "choice[1:tag2]",
       "obligation": {"tag": "AcceptWidestHead"},
       "samples": [
-        "big_int/manual-invalid/widest-tag-2"
+        "big-int/manual-invalid/widest-tag-2"
       ],
       "reason": "plutus-core reads a bignum only where cborg reports the exact bytes c2: any other spelling of the tag reads as a constructor tag, and 2 is not one, so the decoder refuses it."
     },
@@ -157,7 +157,7 @@
       "path": "choice[2:tag3]",
       "obligation": {"tag": "AcceptWidestHead"},
       "samples": [
-        "big_int/manual-invalid/widest-tag-3"
+        "big-int/manual-invalid/widest-tag-3"
       ],
       "reason": "plutus-core reads a bignum only where cborg reports the exact bytes c3: any other spelling of the tag reads as a constructor tag, and 3 is not one, so the decoder refuses it."
     },
@@ -167,9 +167,9 @@
       "path": ".",
       "obligation": {"tag": "AcceptDefinite"},
       "samples": [
-        "%multiasset<positive_coin>/manual-invalid/too-many-assets-one-policy",
-        "%multiasset<positive_coin>/manual-invalid/too-many-assets-three-policies",
-        "%multiasset<positive_coin>/manual-invalid/too-many-policies-empty-names"
+        "multiasset-positive-coin/manual-invalid/too-many-assets-one-policy",
+        "multiasset-positive-coin/manual-invalid/too-many-assets-three-policies",
+        "multiasset-positive-coin/manual-invalid/too-many-policies-empty-names"
       ],
       "reason": "The ledger keeps a multi-asset value in a compact form of at most 65535 bytes, and the decoder refuses a larger one. Each asset counts 44 bytes and each policy 28 bytes, whatever the length of the names."
     },
@@ -203,7 +203,7 @@
       "obligation": {"tag": "ViolateSizeAbove", "contents": 64},
       "kind": "incorrect-specification",
       "samples": [
-        "bounded_bytes/manual-valid/chunks-above-the-size-limit"
+        "bounded-bytes/manual-valid/chunks-above-the-size-limit"
       ],
       "reason": "The decoder holds each chunk of a byte string to 64 bytes and does not add the chunks up, so a byte string of any length is read when it is written in chunks of at most 64 bytes."
     },
@@ -213,7 +213,7 @@
       "obligation": {"tag": "WrongReference", "contents": "bounded_bytes"},
       "kind": "incorrect-specification",
       "samples": [
-        "plutus_data/manual-valid/bytes-chunks-above-the-size-limit"
+        "plutus-data/manual-valid/bytes-chunks-above-the-size-limit"
       ],
       "reason": "The decoder holds each chunk of a byte string to 64 bytes and does not add the chunks up, so a byte string of any length is read when it is written in chunks of at most 64 bytes."
     },
@@ -223,8 +223,8 @@
       "path": "choice[3:(int/tag2/tag3)]",
       "obligation": {"tag": "AcceptBranch"},
       "samples": [
-        "plutus_data/manual-invalid/bignum-chunk-above-the-size-limit",
-        "plutus_data/manual-invalid/negative-bignum-chunk-above-the-size-limit"
+        "plutus-data/manual-invalid/bignum-chunk-above-the-size-limit",
+        "plutus-data/manual-invalid/negative-bignum-chunk-above-the-size-limit"
       ],
       "reason": "The decoder holds each chunk of the payload of a bignum to 64 bytes inside plutus data, and refuses a chunk of 65 bytes, but the specification states no size for it here."
     },
@@ -234,10 +234,10 @@
       "path": "choice[3:(int/tag2/tag3)]",
       "obligation": {"tag": "AcceptBranch"},
       "samples": [
-        "plutus_data/manual-invalid/bignum-with-a-wide-tag",
-        "plutus_data/manual-invalid/bignum-with-a-widest-tag",
-        "plutus_data/manual-invalid/negative-bignum-with-a-wide-tag",
-        "plutus_data/manual-invalid/negative-bignum-with-a-widest-tag"
+        "plutus-data/manual-invalid/bignum-with-a-wide-tag",
+        "plutus-data/manual-invalid/bignum-with-a-widest-tag",
+        "plutus-data/manual-invalid/negative-bignum-with-a-wide-tag",
+        "plutus-data/manual-invalid/negative-bignum-with-a-widest-tag"
       ],
       "reason": "The decoder reads the tag of a bignum inside plutus data as the shortest head of the number 2 or 3, and refuses the same tag written in a longer head. The specification states no such rule. The tag of a constructor can be written in a longer head."
     }

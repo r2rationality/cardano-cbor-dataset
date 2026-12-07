@@ -36,6 +36,10 @@ data SpecRule = SpecRule
     specRuleBody :: RuleNode
   }
 
+-- | The names of every rule of the specification.
+specRuleNames :: HuddleSpec -> [Name]
+specRuleNames (CTreeRoot rules) = Map.keys rules
+
 -- | The rule with this name in the specification, or a failure that names it.
 requireRule :: HuddleSpec -> Name -> IO RuleNode
 requireRule (CTreeRoot rules) name =

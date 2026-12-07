@@ -3,6 +3,7 @@ module Coverage.Report.Samples where
 import Base.Paths
 import Codec.CBOR.Cuddle.CDDL (Name (..))
 import Coverage.Obligations.Cbor (Cbor, readCbor)
+import Coverage.Obligations.SpecRule (HuddleSpec, specRuleNames)
 import Data.ByteString qualified as BS
 import Data.Traversable (for)
 import Generation.Dataset
@@ -48,19 +49,35 @@ readSample key bytes = Sample key <$> readCbor bytes
 -- Manual samples count for exactly what they would if the generator had produced them: where the bytes came from
 -- decides nothing.
 loadSamples :: Path Abs Dir -> Name -> IO [Sample]
-loadSamples datasetDir rule@(Name ruleName) = do
-  ruleDir <- datasetDir <//> ruleName
+loadSamples datasetDir rule = do
+  let directory = ruleDirectoryName rule
+  ruleDir <- datasetDir <//> unRuleDirectory directory
   directories <- whenDirExists ruleDir $ listDirectoryNames ruleDir
-  concat <$> for (mapMaybe fromSampleDirectory directories) (loadSampleType ruleDir rule)
+  concat <$> for (mapMaybe fromSampleDirectory directories) (loadSampleType ruleDir directory)
 
 -- | Load the samples of every rule of a dataset.
-loadDatasetSamples :: Path Abs Dir -> IO [Sample]
-loadDatasetSamples datasetDir = do
-  rules <- map Name <$> listDirectoryNames datasetDir
+loadDatasetSamples :: HuddleSpec -> Path Abs Dir -> IO [Sample]
+loadDatasetSamples specification datasetDir = do
+  rules <- listRuleDirectories specification datasetDir
   concat <$> for rules (loadSamples datasetDir)
 
+-- | The rules of the specification whose directories a dataset holds. A directory that is not the directory of exactly
+-- one rule stops the run: its samples would be checked against no rule, or against the wrong one.
+listRuleDirectories :: HuddleSpec -> Path Abs Dir -> IO [Name]
+listRuleDirectories specification datasetDir = do
+  directories <- listDirectoryNames datasetDir
+  let index = specRuleIndex specification
+  for directories $ either abort pure . lookupDirectory index . RuleDirectory
+
+-- | The rules of the specification, keyed by their directory.
+type SpecRuleIndex = DirectoryIndex Name
+
+-- | Index the rules of the specification by their directory.
+specRuleIndex :: HuddleSpec -> SpecRuleIndex
+specRuleIndex = directoryIndex id . specRuleNames
+
 -- | Load the samples of one sample type of a rule.
-loadSampleType :: Path Abs Dir -> Name -> SampleType -> IO [Sample]
+loadSampleType :: Path Abs Dir -> RuleDirectory -> SampleType -> IO [Sample]
 loadSampleType ruleDir rule kind = do
   directory <- ruleDir <//> sampleDirectory kind
   whenDirExists directory $ do

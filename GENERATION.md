@@ -42,7 +42,7 @@ The generated and manual files are written to different directories based on the
 dataset/<era>/
   corpus.json
   coverage.json
-  <rule>/
+  <rule directory>/
     valid/00001-<sha256-prefix>.input.cbor
     valid/00001-<sha256-prefix>.expected.cbor
     invalid-zap-0/00001-<sha256-prefix>.input.cbor
@@ -53,6 +53,19 @@ dataset/<era>/
     manual-valid/<name>.expected.cbor
     manual-invalid/<name>.input.cbor
 ```
+
+A path holds only ASCII letters, digits, `-` and `.`, so the dataset can be checked out on Windows, macOS and Linux.
+The `<rule directory>` is the CDDL name of the rule, with each run of other characters replaced by one `-`, and no `-`
+at the start or the end:
+
+| Rule                         | Rule directory             |
+| ---------------------------- | -------------------------- |
+| `block`                      | `block`                    |
+| `addr_keyhash`               | `addr-keyhash`             |
+| `%constr<plutus_data>`       | `constr-plutus-data`       |
+| `%multiasset<positive_coin>` | `multiasset-positive-coin` |
+
+The names of manual samples obey the same restriction.
 
 The `<sha256-prefix>` is the first 16 hexadecimal characters of the SHA-256 of the sample bytes. Manual samples keep the
 name that their author gives them.

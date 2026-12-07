@@ -169,6 +169,7 @@ test-suite unit
     Coverage.Report.RegressionsSpec
     Coverage.Report.TermCheckerSpec
     Generation.RuleSpec
+    Generation.SampleTypeSpec
     Generation.VerifySpec
   ghc-options:      -Wall -Wcompat -Wno-missing-home-modules
                     -Wno-unused-binds -Wno-unused-matches -Wno-unused-imports

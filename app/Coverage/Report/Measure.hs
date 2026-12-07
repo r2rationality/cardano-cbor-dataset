@@ -19,10 +19,10 @@ import Path
 measureSpecCoverage :: HuddleSpec -> Path Abs Dir -> IO SpecCoverage
 measureSpecCoverage huddleSpec datasetDir = do
   requireRealDirectory "corpus directory" datasetDir
-  ruleDirs <- listDirectoryNames datasetDir <&> map Name
+  ruleNames <- listRuleDirectories huddleSpec datasetDir
   config <- readCorpusConfig datasetDir
   let divergences = configDivergences config
-  reports <- for ruleDirs $ measureRuleCoverage (newTermChecker huddleSpec) datasetDir divergences
+  reports <- for ruleNames $ measureRuleCoverage (newTermChecker huddleSpec) datasetDir divergences
   pure
     SpecCoverage
       { rules = reports,
@@ -128,6 +128,6 @@ findDivergenceMismatches reports divergences =
   where
     contradicted =
       Set.fromList
-        [SampleKey (ruleCoverageName report) name | report <- reports, name <- ruleCoverageContradicted report]
+        [SampleKey (ruleDirectoryName (ruleCoverageName report)) name | report <- reports, name <- ruleCoverageContradicted report]
     -- What the directory says, unless the specification contradicts it.
     accepts sample = (sampleNameType (sampleKeyName sample) == ManualValid) /= (sample `Set.member` contradicted)

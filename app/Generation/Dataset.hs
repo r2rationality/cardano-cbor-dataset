@@ -50,9 +50,13 @@ isInvalidFile = isInvalid . sampleNameType . datasetFileName
 
 -- | The key of a dataset file, which the results file and the waivers name it by.
 datasetFileKey :: DatasetFile -> SampleKey
-datasetFileKey file = SampleKey (Name (ruleNameText (datasetFileRule file))) (datasetFileName file)
+datasetFileKey file = SampleKey (generationRuleDirectory (datasetFileRule file)) (datasetFileName file)
 
--- | @\<rule\>\/\<sample type\>\/\<name\>@, the name a report gives this sample, with no suffix.
+-- | The directory of a rule in a corpus.
+generationRuleDirectory :: GenerationRule -> RuleDirectory
+generationRuleDirectory = ruleDirectoryName . Name . ruleNameText
+
+-- | @\<rule directory\>\/\<sample type\>\/\<name\>@, the name a report gives this sample, with no suffix.
 --
 -- Relative to the corpus: it is what the results file keys by and what a waiver cites, so it is written the same way
 -- wherever the corpus happens to sit.
@@ -65,11 +69,12 @@ fileStem =
 
 -- | The directory holding every sample for one rule, in a corpus directory.
 ruleDirectory :: Path Abs Dir -> GenerationRule -> IO (Path Abs Dir)
-ruleDirectory corpusDir rule = corpusDir <//> ruleNameText rule
+ruleDirectory corpusDir rule = corpusDir <//> unRuleDirectory (generationRuleDirectory rule)
 
 -- | The directory holding one rule's samples of one type, in a corpus directory
 sampleTypeDirectory :: Path Abs Dir -> GenerationRule -> SampleType -> IO (Path Abs Dir)
-sampleTypeDirectory corpusDir rule sampleType = corpusDir </*/> [ruleNameText rule, sampleDirectory sampleType]
+sampleTypeDirectory corpusDir rule sampleType =
+  corpusDir </*/> [unRuleDirectory (generationRuleDirectory rule), sampleDirectory sampleType]
 
 -- | Return an absolute path to the sample file
 datasetFilePath :: DatasetRoot -> DatasetFile -> IO (Path Abs File)
@@ -98,7 +103,7 @@ sampleFile (DatasetRoot root) file kind = do
 
 -- | Load a Dataset from a directory:
 --    - Load the rules directories
---    - Check the actual rules against the rules expected by the era spec
+--    - Check that each directory is the directory of one rule of the era spec
 loadDataset :: EraSpec -> Path Abs Dir -> IO Dataset
 loadDataset eraSpec datasetDir = do
   requireRealDirectory "dataset directory" datasetDir
@@ -106,12 +111,16 @@ loadDataset eraSpec datasetDir = do
   directoryNames <- listDirectoryNames datasetDir
   when (null directoryNames) $ abort $ "dataset contains no rule directories: " <> display datasetDir
 
-  knownRules <-
-    traverse (lookupRule eraSpec . RuleName) directoryNames
-      & either (throwIO . userError . toString) pure
+  let index = generationRuleIndex eraSpec
+      lookupRuleOf = first (<> " in the " <> eraSpecName eraSpec <> " era") . lookupDirectory index . RuleDirectory
+  knownRules <- traverse lookupRuleOf directoryNames & either (throwIO . userError . toString) pure
   found <- foldMapM (loadRuleSamples root) knownRules
   when (null found) $ abort $ "dataset contains no CBOR files: " <> display datasetDir
   pure $ Dataset (eraSpecEra eraSpec) root found
+
+-- | The rules of the era spec, keyed by their directory.
+generationRuleIndex :: EraSpec -> DirectoryIndex GenerationRule
+generationRuleIndex = directoryIndex (Name . ruleNameText) . eraSpecRules
 
 -- | Load all the samples for a given rule.
 loadRuleSamples :: DatasetRoot -> GenerationRule -> IO [DatasetFile]
