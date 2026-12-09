@@ -231,16 +231,17 @@
       ]
     },
     {
-      "kind": "unstated-constraint",
+      "kind": "incorrect-specification",
       "obligation": {
-        "tag": "AcceptBranch"
+        "contents": "big_int",
+        "tag": "WrongReference"
       },
       "path": "choice[3:(int/tag2/tag3)]",
-      "reason": "The decoder holds each chunk of the payload of a bignum to 64 bytes inside plutus data, and refuses a chunk of 65 bytes, but the specification states no size for it here.",
+      "reason": "The decoder holds each chunk of the payload of a bignum to 64 bytes and does not add the chunks up, so a bignum payload of any length is read when it is written in chunks of at most 64 bytes.",
       "rule": "plutus_data",
       "samples": [
-        "plutus-data/manual-invalid/bignum-chunk-above-the-size-limit",
-        "plutus-data/manual-invalid/negative-bignum-chunk-above-the-size-limit"
+        "plutus-data/manual-valid/bignum-chunks-above-the-size-limit",
+        "plutus-data/manual-valid/negative-bignum-chunks-above-the-size-limit"
       ]
     },
     {
@@ -20035,7 +20036,7 @@
         "fulfilled": 21,
         "outstanding": 0,
         "untested": 0,
-        "waived": 3
+        "waived": 4
       },
       "description": "%constr<plutus_data>\n  / {* plutus_data : plutus_data}\n  / [* plutus_data]\n  / big_int\n  / bounded_bytes",
       "name": "plutus_data",
@@ -20204,7 +20205,23 @@
               "tag": "AcceptBranch"
             },
             "path": "choice[3:(int/tag2/tag3)]",
-            "reason": "The decoder holds each chunk of the payload of a bignum to 64 bytes inside plutus data, and refuses a chunk of 65 bytes, but the specification states no size for it here.",
+            "reason": "The decoder reads the tag of a bignum inside plutus data as the shortest head of the number 2 or 3, and refuses the same tag written in a longer head. The specification states no such rule. The tag of a constructor can be written in a longer head.",
+            "rule": "plutus_data"
+          },
+          "path": "choice[3:(int/tag2/tag3)]",
+          "verdict": "waived"
+        },
+        {
+          "category": "reject",
+          "demand": "a value that is not a valid big_int",
+          "divergence": {
+            "kind": "incorrect-specification",
+            "obligation": {
+              "contents": "big_int",
+              "tag": "WrongReference"
+            },
+            "path": "choice[3:(int/tag2/tag3)]",
+            "reason": "The decoder holds each chunk of the payload of a bignum to 64 bytes and does not add the chunks up, so a bignum payload of any length is read when it is written in chunks of at most 64 bytes.",
             "rule": "plutus_data"
           },
           "path": "choice[3:(int/tag2/tag3)]",
