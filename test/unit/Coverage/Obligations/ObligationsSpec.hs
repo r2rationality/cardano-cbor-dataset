@@ -95,6 +95,13 @@ spec = do
       -- The decoder folds a bignum that fits into a plain integer, so an untagged integer is not a missing tag 2.
       [kind | (_, kind@(MissingTag _)) <- obligationKinds "big_uint"] `shouldBe` []
 
+    it "We refuse a bignum whose payload is too long where big_int is referenced" $
+      -- plutus_data = ... / big_int / ..., with big_int = int / big_uint / big_nint
+      -- The tag settles that the payload is a byte string, but bounded_bytes still limits it to 64 bytes, so a tagged
+      -- bignum can break big_int while it still takes that alternative.
+      ("choice[3:(int/tag2/tag3)]", WrongReference (Name "big_int"))
+        `shouldSatisfy` (`elem` obligationKinds "plutus_data")
+
     it "We check the tag of a tagged map" $
       -- auxiliary_data_map =
       --   #6.259(

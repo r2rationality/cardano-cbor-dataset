@@ -63,9 +63,10 @@ shapeIsWholeRule rules = go mempty
       CTree.Literal _ -> True
       CTree.Range from to _ ->
         isJust ((,) <$> literalInteger rules from <*> literalInteger rules to)
-      -- Only where the encoding settles the payload: carrying the tag is then
-      -- all there is to being a value of the rule.
-      CTree.Tag number _ -> encodingFixesPayload number
+      -- Only where the encoding settles the type of the payload, and the rule
+      -- asks nothing more of it: @big_uint = #6.2(bounded_bytes)@ also limits
+      -- the payload to 64 bytes.
+      CTree.Tag number inner -> encodingFixesPayload number && go seen inner
       CTree.Choice alternatives -> all (go seen) (NE.toList alternatives)
       CTree.CTreeE (MRuleRef ref)
         | ref `Set.member` seen -> False
