@@ -155,6 +155,13 @@
     },
     {
       "kind": "unstated-constraint",
+      "reason": "A unit interval is at most 1, so the decoder refuses a numerator above the denominator. The CDDL states this only in a comment, so the specification accepts it.",
+      "samples": [
+        "unit-interval/manual-invalid/numerator-above-denominator"
+      ]
+    },
+    {
+      "kind": "unstated-constraint",
       "obligation": {
         "tag": "AcceptIndefinite"
       },
@@ -607,7 +614,7 @@
     }
   ],
   "era": "conway",
-  "manual": 1937,
+  "manual": 1938,
   "rules": [
     {
       "coverage": {
@@ -26653,6 +26660,6 @@
       ]
     }
   ],
-  "samples": 50644,
+  "samples": 50645,
   "unmatchedDivergences": []
 }

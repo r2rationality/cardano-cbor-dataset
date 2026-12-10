@@ -2,11 +2,11 @@
 
 **Corpus:** dataset / dijkstra  
 **Era:** dijkstra  
-**Dataset commit:** `0c8332e4c21d76ff3b7aeb1bfef9d9ed2934495e`  
+**Dataset commit:** `73190108e9482eba43db94455d978e475724f5d0`  
 **Implementation commit:** `eac9a8b9b21c07f33a5191bd4294648b2303fc40`  
 **Protocol version:** 12.0  
-**Generated:** 2026-12-03 15:12:21 UTC  
-**Result:** 100.00% (42,416/42,416) passed; 0 failed, 0 missing results.
+**Generated:** 2026-12-10 14:07:07 UTC  
+**Result:** 100.00% (42,417/42,417) passed; 0 failed, 0 missing results.
 
 Cells show success percentage (passed/total), including missing results in the total. Valid samples must decode and re-encode to the expected bytes. Invalid samples must be rejected. A dash means no samples.
 
@@ -104,7 +104,7 @@ Cells show success percentage (passed/total), including missing results in the t
 | transaction-input | 100.00% (100/100) | 100.00% (207/207) |
 | transaction-output | 100.00% (100/100) | 100.00% (302/302) |
 | transaction-witness-set | 100.00% (100/100) | 100.00% (342/342) |
-| unit-interval | 100.00% (100/100) | 100.00% (15/15) |
+| unit-interval | 100.00% (100/100) | 100.00% (16/16) |
 | url | 100.00% (100/100) | 100.00% (105/105) |
 | value | 100.00% (100/100) | 100.00% (311/311) |
 | vkey | 100.00% (100/100) | 100.00% (105/105) |
@@ -116,4 +116,4 @@ Cells show success percentage (passed/total), including missing results in the t
 | vrf-keyhash | 100.00% (100/100) | 100.00% (100/100) |
 | vrf-vkey | 100.00% (100/100) | 100.00% (105/105) |
 | withdrawals | 100.00% (100/100) | 100.00% (311/311) |
-| **Total** | **100.00% (12,635/12,635)** | **100.00% (29,781/29,781)** |
+| **Total** | **100.00% (12,635/12,635)** | **100.00% (29,782/29,782)** |

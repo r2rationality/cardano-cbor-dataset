@@ -1,6 +1,6 @@
 {
-  "dataset_commit": "332e7cd4f80850cdebfcd45eb84066c960c67761",
-  "generated_at": 1796636895157,
+  "dataset_commit": "73190108e9482eba43db94455d978e475724f5d0",
+  "generated_at": 1796911353410,
   "implementation_commit": "048b78d2807ce9644dbe483c605625824f6be88f",
   "protocol_version": "11.0",
   "results": {
@@ -45887,6 +45887,7 @@
     "unit-interval/manual-invalid/denominator-zero.input.cbor": true,
     "unit-interval/manual-invalid/negative-denominator.input.cbor": true,
     "unit-interval/manual-invalid/negative-numerator.input.cbor": true,
+    "unit-interval/manual-invalid/numerator-above-denominator.input.cbor": true,
     "unit-interval/manual-valid/bignum-ratio-reduces-in-range.input.cbor": true,
     "unit-interval/manual-valid/both-max-word64.input.cbor": true,
     "unit-interval/manual-valid/negative-ratio-reduces-in-range.input.cbor": true,

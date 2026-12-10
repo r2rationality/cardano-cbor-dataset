@@ -2,11 +2,11 @@
 
 **Corpus:** dataset / conway  
 **Era:** conway  
-**Dataset commit:** `332e7cd4f80850cdebfcd45eb84066c960c67761`  
+**Dataset commit:** `73190108e9482eba43db94455d978e475724f5d0`  
 **Implementation commit:** `048b78d2807ce9644dbe483c605625824f6be88f`  
 **Protocol version:** 11.0  
-**Generated:** 2026-12-07 09:48:15 UTC  
-**Result:** 100.00% (50,644/50,644) passed; 0 failed, 0 missing results.
+**Generated:** 2026-12-10 14:02:33 UTC  
+**Result:** 100.00% (50,645/50,645) passed; 0 failed, 0 missing results.
 
 Cells show success percentage (passed/total), including missing results in the total. Valid samples must decode and re-encode to the expected bytes. Invalid samples must be rejected. A dash means no samples.
 
@@ -97,7 +97,7 @@ Cells show success percentage (passed/total), including missing results in the t
 | transaction-input | 100.00% (100/100) | 100.00% (357/357) |
 | transaction-output | 100.00% (93/93) | 100.00% (376/376) |
 | transaction-witness-set | 100.00% (100/100) | 100.00% (426/426) |
-| unit-interval | 100.00% (100/100) | 100.00% (17/17) |
+| unit-interval | 100.00% (100/100) | 100.00% (18/18) |
 | url | 100.00% (99/99) | 100.00% (352/352) |
 | value | 100.00% (100/100) | 100.00% (359/359) |
 | vkey | 100.00% (100/100) | 100.00% (355/355) |
@@ -109,4 +109,4 @@ Cells show success percentage (passed/total), including missing results in the t
 | vrf-keyhash | 100.00% (100/100) | 100.00% (350/350) |
 | vrf-vkey | 100.00% (100/100) | 100.00% (359/359) |
 | withdrawals | 100.00% (100/100) | 100.00% (311/311) |
-| **Total** | **100.00% (10,681/10,681)** | **100.00% (39,963/39,963)** |
+| **Total** | **100.00% (10,681/10,681)** | **100.00% (39,964/39,964)** |
