@@ -53,6 +53,13 @@
       "reason": "A unit interval is at most 1, so the decoder refuses a numerator above the denominator. The CDDL states this only in a comment, so the specification accepts it."
     },
     {
+      "kind": "unstated-constraint",
+      "samples": [
+        "protocol-param-update/manual-invalid/key-37-below-the-smallest-positive-interval"
+      ],
+      "reason": "A positive interval is at least 1/10^19, the smallest value that JSON keeps, so the decoder refuses 1/(2^64-1). The specification accepts any two positive integers."
+    },
+    {
       "rule": "metadatum",
       "path": "choice[0:map]",
       "obligation": {"tag": "DuplicateKey"},

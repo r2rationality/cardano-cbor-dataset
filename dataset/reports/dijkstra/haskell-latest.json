@@ -1,6 +1,6 @@
 {
-  "dataset_commit": "73190108e9482eba43db94455d978e475724f5d0",
-  "generated_at": 1796911627609,
+  "dataset_commit": "74fd19e6ffcc762b98e9b31c12ea22ffccd50236",
+  "generated_at": 1796911896193,
   "implementation_commit": "eac9a8b9b21c07f33a5191bd4294648b2303fc40",
   "protocol_version": "12.0",
   "results": {
@@ -34155,6 +34155,7 @@
     "protocol-param-update/manual-invalid/key-35-above-word32.input.cbor": true,
     "protocol-param-update/manual-invalid/key-35-not-uint.input.cbor": true,
     "protocol-param-update/manual-invalid/key-36-zero.input.cbor": true,
+    "protocol-param-update/manual-invalid/key-37-below-the-smallest-positive-interval.input.cbor": true,
     "protocol-param-update/manual-invalid/key-37-zero-numerator.input.cbor": true,
     "protocol-param-update/manual-invalid/key-38-not-interval-or-nil.input.cbor": true,
     "protocol-param-update/manual-invalid/key-39-not-interval.input.cbor": true,
@@ -34217,6 +34218,7 @@
     "protocol-param-update/manual-valid/key-34-max-ref-script-size-per-block-max-word32.input.cbor": true,
     "protocol-param-update/manual-valid/key-35-max-ref-script-size-per-tx-max-word32.input.cbor": true,
     "protocol-param-update/manual-valid/key-36-ref-script-cost-stride.input.cbor": true,
+    "protocol-param-update/manual-valid/key-37-ref-script-cost-multiplier-above-one.input.cbor": true,
     "protocol-param-update/manual-valid/key-37-ref-script-cost-multiplier.input.cbor": true,
     "protocol-param-update/manual-valid/key-38-max-pledge-leverage-interval.input.cbor": true,
     "protocol-param-update/manual-valid/key-38-max-pledge-leverage-nil.input.cbor": true,

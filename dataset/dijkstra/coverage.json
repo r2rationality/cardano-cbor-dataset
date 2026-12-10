@@ -48,6 +48,13 @@
       ]
     },
     {
+      "kind": "unstated-constraint",
+      "reason": "A positive interval is at least 1/10^19, the smallest value that JSON keeps, so the decoder refuses 1/(2^64-1). The specification accepts any two positive integers.",
+      "samples": [
+        "protocol-param-update/manual-invalid/key-37-below-the-smallest-positive-interval"
+      ]
+    },
+    {
       "kind": "incorrect-specification",
       "obligation": {
         "tag": "DuplicateKey"
@@ -324,7 +331,7 @@
     }
   ],
   "era": "dijkstra",
-  "manual": 2020,
+  "manual": 2022,
   "rules": [
     {
       "coverage": {
@@ -22001,7 +22008,7 @@
           "demand": "a valid positive_interval at an entry that may be absent",
           "path": "map{37}.occur0.value",
           "verdict": "fulfilled",
-          "witness": "protocol-param-update/manual-valid/key-37-ref-script-cost-multiplier"
+          "witness": "protocol-param-update/manual-valid/key-37-ref-script-cost-multiplier-above-one"
         },
         {
           "category": "reject",
@@ -28365,6 +28372,6 @@
       ]
     }
   ],
-  "samples": 42417,
+  "samples": 42419,
   "unmatchedDivergences": []
 }
